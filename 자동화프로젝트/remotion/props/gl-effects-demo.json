@@ -1,0 +1,17 @@
+{
+  "brand": "PLUTOS",
+  "accent": "#7CF5FF",
+  "background": "#08070F",
+  "foreground": "#FFFFFF",
+  "sceneSeconds": 2.6,
+  "transitionFrames": 24,
+  "glTransitions": ["Shatter", "InkBleed", "GlitchMemories", "Cube"],
+  "sfx": true,
+  "scenes": [
+    { "kicker": "SHATTER", "headline": "유리처럼\n*깨지는* 전환", "sub": "gl-transitions · MIT" },
+    { "kicker": "INK BLEED", "headline": "잉크가\n*번지는* 전환", "sub": "339종 중 하나" },
+    { "kicker": "GLITCH", "headline": "*글리치*\n메모리", "sub": "효과음은 직접 합성 (저작권 없음)" },
+    { "kicker": "CUBE", "headline": "3D *큐브*\n회전", "sub": "이름만 바꾸면 적용" }
+  ],
+  "cta": { "headline": "*무료*로\n전부 사용 가능", "sub": "자동화프로젝트" }
+}

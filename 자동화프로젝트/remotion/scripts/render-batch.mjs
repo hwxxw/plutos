@@ -13,6 +13,7 @@ const files = process.argv.slice(2).length
 for (const file of files) {
   const out = join("out", basename(file, ".json") + ".mp4");
   const args = ["remotion", "render", "TextReel", out, `--props=${file}`];
+  args.push(`--gl=${process.env.REMOTION_GL ?? "swangle"}`);
   if (process.env.REMOTION_BROWSER) args.push(`--browser-executable=${process.env.REMOTION_BROWSER}`);
   console.log(`▶ ${file} → ${out}`);
   execFileSync("npx", args, { stdio: "inherit", shell: process.platform === "win32" });

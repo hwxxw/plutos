@@ -12,7 +12,7 @@ const calculateMetadata: CalculateMetadataFunction<TextReelProps> = async ({ pro
   await fontsLoaded;
   const n = props.scenes.length;
   return {
-    durationInFrames: n * Math.round(props.sceneSeconds * FPS) + CTA_SECONDS * FPS - n * TRANSITION_FRAMES,
+    durationInFrames: n * Math.round(props.sceneSeconds * FPS) + CTA_SECONDS * FPS - n * (props.transitionFrames ?? TRANSITION_FRAMES),
   };
 };
 

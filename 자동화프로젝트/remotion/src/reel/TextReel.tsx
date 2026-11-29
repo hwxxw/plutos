@@ -1,8 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { TransitionSeries, springTiming } from "@remotion/transitions";
 import { slide } from "@remotion/transitions/slide";
 import { fade } from "@remotion/transitions/fade";
+import { glTransition, type TransitionName } from "@gl-transitions/remotion";
+import type { TransitionPresentation } from "@remotion/transitions";
 import { FONT_FAMILY } from "../fonts";
 import { CtaCard } from "./CtaCard";
 import { SceneCard } from "./SceneCard";
@@ -43,7 +45,13 @@ const ProgressBar: React.FC<{ accent: string }> = ({ accent }) => {
 export const TextReel: React.FC<TextReelProps> = (props) => {
   const { fps } = useVideoConfig();
   const sceneFrames = Math.round(props.sceneSeconds * fps);
-  const transitions = [slide({ direction: "from-bottom" }), fade(), slide({ direction: "from-right" })];
+  const tf = props.transitionFrames ?? TRANSITION_FRAMES;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const transitions: TransitionPresentation<any>[] = props.glTransitions?.length
+    ? props.glTransitions.map((name) => glTransition({ name: name as TransitionName }))
+    : [slide({ direction: "from-bottom" }), fade(), slide({ direction: "from-right" })];
+  const sceneStarts = props.scenes.map((_, i) => i * (sceneFrames - tf));
+  const ctaStart = props.scenes.length * (sceneFrames - tf);
 
   return (
     <AbsoluteFill style={{ fontFamily: FONT_FAMILY, wordBreak: "keep-all" }}>
@@ -56,7 +64,7 @@ export const TextReel: React.FC<TextReelProps> = (props) => {
           <TransitionSeries.Transition
             key={`t${i}`}
             presentation={transitions[i % transitions.length]}
-            timing={springTiming({ config: { damping: 200 }, durationInFrames: TRANSITION_FRAMES })}
+            timing={springTiming({ config: { damping: 200 }, durationInFrames: tf })}
           />,
         ])}
         <TransitionSeries.Sequence name="CTA" durationInFrames={CTA_SECONDS * fps}>
@@ -65,6 +73,21 @@ export const TextReel: React.FC<TextReelProps> = (props) => {
       </TransitionSeries>
       <ProgressBar accent={props.accent} />
       {props.music ? <Audio src={staticFile(props.music)} volume={0.6} /> : null}
+      {props.sfx ? (
+        <>
+          {sceneStarts.slice(1).map((f) => (
+            <Sequence key={f} from={f - Math.round(tf / 2)} durationInFrames={fps * 2} layout="none">
+              <Audio src={staticFile("sfx/whoosh.wav")} volume={0.7} />
+            </Sequence>
+          ))}
+          <Sequence from={ctaStart - Math.round(tf / 2)} durationInFrames={fps * 2} layout="none">
+            <Audio src={staticFile("sfx/whoosh.wav")} volume={0.7} />
+          </Sequence>
+          <Sequence from={ctaStart + 20} durationInFrames={fps * 2} layout="none">
+            <Audio src={staticFile("sfx/pop.wav")} volume={0.9} />
+          </Sequence>
+        </>
+      ) : null}
     </AbsoluteFill>
   );
 };

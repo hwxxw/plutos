@@ -1,0 +1,3 @@
+Source: https://github.com/ivg-design/AE (commit 0c8e84a)
+License: MIT (per README 'MIT License — see individual script headers' and @license tags in each script header).
+Only the .jsx sources under packages/ae-scripts/src were copied.
