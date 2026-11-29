@@ -7,6 +7,7 @@ import sample from "../props/sample.json";
 import { DaishinReel, DAISHIN_DURATION } from "./daishin/DaishinReel";
 import { TrustReel, TRUST_DURATION, serifLoaded } from "./trust/TrustReel";
 import { PulseReel, PULSE_DURATION } from "./pulse/PulseReel";
+import { FinalReel, FINAL_DURATION } from "./final/FinalReel";
 
 const FPS = 30;
 
@@ -64,6 +65,18 @@ export const RemotionRoot: React.FC = () => {
       width={1080}
       height={1920}
       durationInFrames={PULSE_DURATION}
+      calculateMetadata={async () => {
+        await Promise.all([fontsLoaded, serifLoaded]);
+        return {};
+      }}
+    />
+    <Composition
+      id="DaishinFinal"
+      component={FinalReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={FINAL_DURATION}
       calculateMetadata={async () => {
         await Promise.all([fontsLoaded, serifLoaded]);
         return {};
