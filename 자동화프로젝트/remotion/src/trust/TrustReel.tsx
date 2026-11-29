@@ -652,7 +652,7 @@ export const TrustReel: React.FC = () => {
         />
       </Sequence>
       <Sequence from={T.musicPause} durationInFrames={T.musicResume - T.musicPause + 10} layout="none">
-        <Audio src={staticFile("trust/roomtone.wav")} volume={0.9} />
+        <Audio src={staticFile("trust/roomtone.wav")} volume={0.05} />
       </Sequence>
       <Sequence from={T.bubble} layout="none">
         <Audio src={staticFile("trust/notify.wav")} volume={0.7} />
