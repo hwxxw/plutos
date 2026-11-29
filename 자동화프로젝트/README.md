@@ -10,7 +10,10 @@ Claude Code로 이 폴더에서 작업하면 `.claude/skills/` 안의 스킬이 
 | `after-effects/` | CSV 일괄 텍스트 교체 jsx, nexrender job 예시와 변환기 | JSON 생성만 확인 (AE 실행은 PC 필요) |
 | `premiere/` | UXP 플러그인 예제(25.6+), pymiere 파이썬 예제 | 공식 API 문서와 대조 (실행은 PC 필요) |
 | `tools/reel.sh` | ffmpeg 후처리: 세로 변환, BGM, 자막, 이어붙이기, 썸네일, 압축 | 6개 명령 실행 확인 |
-| `.claude/skills/` | 직접 작성한 스킬 5개와 Remotion 공식 스킬 14개 | |
+| `tools/sfx.sh` | 효과음 12종을 직접 합성 (외부 음원 없음, 저작권 문제 없음) | 생성·음량 확인 |
+| `after-effects/vendor/` | 무료 에펙 스크립트 42개 (ivg-design 38, Syria-Scripts 4, MIT) | 라이선스 확인 |
+| GL 전환효과 | `@gl-transitions/remotion` 339종, props의 `glTransitions`에 이름 지정 | 타입검사 |
+| `.claude/skills/` | 직접 작성한 스킬 8개, Remotion 공식 스킬 14개, gl-transitions 공식 스킬 | |
 | `scripts/fetch-references.sh` | 참고 원본 저장소를 `references/`에 clone | |
 
 ## 빠른 시작 (릴스 만들기)

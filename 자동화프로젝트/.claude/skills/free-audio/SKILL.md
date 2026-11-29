@@ -1,0 +1,39 @@
+---
+name: free-audio
+description: 영상용 무료 음향 — 저작권 없는 합성 효과음 생성(tools/sfx.sh), 상업용 무료 효과음/음악 출처와 라이선스 등급, 무료 한국어 TTS(MeloTTS), 자막용 음성인식(whisper.cpp), Remotion 오디오 배치. 효과음·배경음악·내레이션·자막 요청 시 사용.
+---
+
+# 무료 음향 스킬
+
+## 1순위: 직접 합성 (라이선스 걱정 0)
+`tools/sfx.sh [출력폴더]` → 기본 `remotion/public/sfx/` 에 12종 생성 (ffmpeg 만 필요, 검증됨)
+whoosh, whoosh-low, pop, click, ding, riser, impact, glitch, swipe, sparkle, bass-drop, tick
+- 새 효과음이 필요하면 같은 방식(aevalsrc 수식, anoisesrc + 필터, afade/aecho)으로 추가.
+- Remotion 에서: `<Sequence from={프레임}><Audio src={staticFile("sfx/pop.wav")} /></Sequence>`
+- TextReel 은 `"sfx": true` 로 장면 전환 whoosh + CTA pop 자동 배치.
+- 타이밍 공식: 전환 시작보다 tf/2 프레임 앞에서 whoosh, 텍스트 등장(스프링 시작) 프레임에 pop/click, 숫자 강조에 ding/sparkle, 클라이맥스 직전 riser → impact.
+
+## 2순위: 외부 무료 음원 (라이선스 등급별)
+| 출처 | 라이선스 | 상업 사용 | 출처표기 |
+| --- | --- | --- | --- |
+| Freesound — CC0 필터만 | CC0 | O | 불필요 |
+| Freesound — CC BY | CC BY | O | 필요 |
+| Freesound — CC BY-NC | NC | **X** | — |
+| Pixabay 음악/효과음 | Pixabay Content License (CC0 아님) | 대체로 O | 불필요, 단독 재배포 금지 |
+| Sonniss GDC 번들 | 자체 번들 라이선스 | O(번들 약관) | 불필요(약관 확인) |
+| Mixkit 효과음/음악 | Mixkit 자체 라이선스 | 대체로 O | 약관 확인 |
+| DailySounds | 자체 (상업용 명시) | O(사이트 설명) | 약관 확인 |
+규칙: 다운로드한 파일마다 출처 URL·라이선스를 `remotion/public/music/CREDITS.md` 에 기록. 확인 안 된 음원은 쓰지 않는다. 플랫폼(인스타/틱톡) 앱 내 음원은 앱 안에서만 쓰고 외부 렌더에 넣지 않는다.
+
+## 내레이션 (TTS, 무료·로컬)
+- **MeloTTS** (MIT, https://github.com/myshell-ai/MeloTTS) — 한국어(KR) 지원 명시. Python. CPU 로도 동작한다고 소개됨.
+  `pip install` 후 `from melo.api import TTS; TTS(language='KR').tts_to_file(text, spk_id, "vo.wav")` 형태 (설치 시 README 로 최신 사용법 확인).
+- **Piper** (MIT, rhasspy/piper) — 가볍고 빠른 로컬 TTS. 한국어 음성 제공 여부는 확인 안 됨.
+- 생성한 vo.wav 를 `remotion/public/` 에 두고 `<Audio>` 로 배치, 길이는 `@remotion/media-utils` 의 getAudioDurationInSeconds 로 장면 길이에 반영.
+
+## 자막 (음성 → 단어 타임스탬프)
+- **whisper.cpp** (MIT) — Remotion 의 `@remotion/install-whisper-cpp` 로 설치/실행. 자세한 흐름은 `remotion-captions` 스킬.
+- 결과 SRT 는 `tools/reel.sh subs` 로 굽거나, Remotion 에서 단어 단위 애니메이션 자막으로.
+
+## 믹싱 기본값
+배경음악 0.15~0.3, 효과음 0.6~0.9, 내레이션 1.0. 내레이션이 있으면 음악을 더 낮춘다. 최종 mp4 는 `tools/reel.sh compress` (AAC 48k).

@@ -14,6 +14,9 @@ description: 자동화프로젝트의 진입점. 텍스트로 마케팅 영상·
 | 촬영 원본 컷편집·시퀀스 생성·내보내기 자동화 | **Premiere Pro UXP 플러그인** (25.6+) | `premiere/`, 스킬 `premiere-automation` |
 | 세로 변환, 배경음악, 자막 굽기, 이어붙이기, 압축 | **ffmpeg** | `tools/reel.sh`, 스킬 `ffmpeg-reels` |
 | 대본·문구·구성 짜기 | 마케팅 공식 | 스킬 `marketing-reels` |
+| 효과음·배경음악·내레이션(TTS)·자막 | 합성 효과음 + 무료 출처 | `tools/sfx.sh`, 스킬 `free-audio` |
+| 도형·로티·3D·차트·희귀 전환(339종)·모션블러 | Remotion 패키지 + gl-transitions | 스킬 `motion-effects`, `gl-transitions` |
+| 에펙/프리미어 무료 스크립트·플러그인 | 포함된 MIT 스크립트 42개 + 카탈로그 | `after-effects/vendor/`, 스킬 `adobe-free-tools` |
 
 판단 근거:
 - Remotion 은 Adobe 앱/구독 없이 Linux 클라우드에서도 렌더된다. 이 세션 환경에서 실제 렌더 검증 완료.
