@@ -28,9 +28,22 @@ const S = {
   finale: 765, // 4.5초 (여백)
 };
 
+// 장면마다 다른 구도: 기준선 위치(lineY)·도형 중심(cx)·선 길이(w)·글자 위치/정렬
+type Align = "left" | "center" | "right";
+const L: Record<string, { lineY: number; cx: number; w: number; textTop: number; align: Align; size?: number }> = {
+  home: { lineY: 980, cx: 540, w: 520, textTop: 1050, align: "left" },
+  morning: { lineY: 1270, cx: 540, w: 760, textTop: 430, align: "center" },
+  tomorrow: { lineY: 930, cx: 430, w: 560, textTop: 1010, align: "right" },
+  market: { lineY: 1000, cx: 540, w: 820, textTop: 1080, align: "center", size: 84 },
+  growth: { lineY: 1260, cx: 650, w: 560, textTop: 420, align: "left" },
+  risk: { lineY: 1120, cx: 540, w: 640, textTop: 1190, align: "center" },
+  entrust: { lineY: 960, cx: 540, w: 700, textTop: 1030, align: "right" },
+  promise: { lineY: 1280, cx: 540, w: 560, textTop: 430, align: "left" },
+};
+const ORDER = ["home", "morning", "tomorrow", "market", "growth", "risk", "entrust", "promise"] as const;
+
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const D = { bg0: "#05070A", bg1: "#0A1520", ivory: "#EEF1F3", steel: "#8A97A3", dim: "#1A232C" };
-const LINE_Y = 1080; // 도형이 서고 글자가 매달리는 기준선
 
 const useSp = () => {
   const f = useCurrentFrame();
@@ -42,23 +55,26 @@ const out = (f: number, at: number, d = 10) => interpolate(f, [at, at + d], [0, 
 const live = (f: number, s: number, e: number) => f >= s - 1 && f < e + 14;
 
 // ─── 글자: 단어마다 아래에서 튀어오르고, 끝날 때 위로 빠짐 ───
-const Words: React.FC<{ text: string; start: number; end: number; accent?: string[]; size?: number; color?: string; accentColor?: string }> = ({
+const Words: React.FC<{ k: (typeof ORDER)[number]; text: string; start: number; end: number; accent?: string[]; color?: string; accentColor?: string }> = ({
+  k: key,
   text,
   start,
   end,
   accent = [],
-  size = 68,
   color = D.ivory,
   accentColor = C.teal,
 }) => {
+  const lay = L[key];
+  const size = lay.size ?? 68;
+  const justify = lay.align === "left" ? "flex-start" : lay.align === "right" ? "flex-end" : "center";
   const f = useCurrentFrame();
   const sp = useSp();
   if (!live(f, start, end)) return null;
   let i = 0;
   return (
-    <div style={{ position: "absolute", left: 80, right: 80, top: LINE_Y + 56, textAlign: "center" }}>
+    <div style={{ position: "absolute", left: 110, right: 110, top: lay.textTop, textAlign: lay.align }}>
       {text.split("\n").map((line, li) => (
-        <div key={li} style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", columnGap: size * 0.26, marginBottom: size * 0.18 }}>
+        <div key={li} style={{ display: "flex", justifyContent: justify, flexWrap: "wrap", columnGap: size * 0.26, marginBottom: size * 0.18 }}>
           {line.split(" ").map((w, wi) => {
             const k = i++;
             const pin = sp(start + 2 + k * 2.4, 13, 190);
@@ -113,12 +129,20 @@ export const FinalReel: React.FC = () => {
 
   // 기준선: 장면마다 길이·색이 바뀜
   const lineIn = sp(S.home + 4, 16, 140) * (1 - out(f, S.hanja - 8, 10));
-  const lineW = interpolate(
-    f,
-    [S.home, S.morning, S.tomorrow, S.market, S.growth, S.risk, S.entrust, S.promise, S.hanja],
-    [520, 760, 640, 820, 600, 700, 760, 560, 560],
-    { ...cl, easing: Easing.bezier(0.3, 1.3, 0.5, 1) },
-  );
+  // 장면 경계마다 선이 새 자리로 탄성 있게 이동
+  const seg = (vals: number[]) => {
+    let v = vals[0];
+    ORDER.forEach((key, i) => {
+      if (i === 0) return;
+      const at = S[key];
+      const p = sp(at - 4, 15, 170);
+      v = v + (vals[i] - vals[i - 1]) * p;
+    });
+    return v;
+  };
+  const lineW = seg(ORDER.map((k) => L[k].w));
+  const lineY = seg(ORDER.map((k) => L[k].lineY));
+  const lineX = seg(ORDER.map((k) => L[k].cx));
   const lineColor =
     f < S.morning ? C.navy : f < S.tomorrow ? C.teal : f < S.market ? C.green : f < S.growth ? C.blue : f < S.risk ? C.teal : f < S.entrust ? C.navy : f < S.promise ? C.teal : C.green;
 
@@ -130,8 +154,8 @@ export const FinalReel: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: 540 - (lineW * lineIn) / 2,
-            top: LINE_Y,
+            left: lineX - (lineW * lineIn) / 2,
+            top: lineY,
             width: lineW * lineIn,
             height: 3,
             background: lineColor,
@@ -149,14 +173,14 @@ export const FinalReel: React.FC = () => {
         <Hanja />
         <Finale />
 
-        <Words start={S.home} end={S.morning} text="처음 내 집을 마련하는 날," accent={["집을"]} />
-        <Words start={S.morning} end={S.tomorrow} text="은퇴 후 여유롭게 맞는 아침." accent={["아침."]} />
-        <Words start={S.tomorrow} end={S.market} text={"오늘의 투자에는\n저마다 그리는 내일이 있습니다."} accent={["내일이"]} accentColor={C.green} />
-        <Words start={S.market} end={S.growth} text="시장은 매일 달라집니다." accent={["달라집니다."]} accentColor={C.blue} />
-        <Words start={S.growth} end={S.risk} text={"대신자산운용은 기업이\n오래 성장할 힘을 살피고,"} accent={["성장할"]} />
-        <Words start={S.risk} end={S.entrust} text={"그 과정에서 마주할\n위험까지 함께 봅니다."} accent={["위험까지"]} accentColor="#6FB7E3" />
-        <Words start={S.entrust} end={S.promise} text={"맡겨주신 자산에는\n한 사람의 미래가 담겨 있기에,"} accent={["미래가"]} />
-        <Words start={S.promise} end={S.hanja} text={"정직하게 판단하고\n책임 있게 운용하겠습니다."} accent={["정직하게", "책임"]} accentColor={C.green} />
+        <Words k="home" start={S.home} end={S.morning} text="처음 내 집을 마련하는 날," accent={["집을"]} />
+        <Words k="morning" start={S.morning} end={S.tomorrow} text="은퇴 후 여유롭게 맞는 아침." accent={["아침."]} />
+        <Words k="tomorrow" start={S.tomorrow} end={S.market} text={"오늘의 투자에는\n저마다 그리는 내일이 있습니다."} accent={["내일이"]} accentColor={C.green} />
+        <Words k="market" start={S.market} end={S.growth} text="시장은 매일 달라집니다." accent={["달라집니다."]} accentColor={C.blue} />
+        <Words k="growth" start={S.growth} end={S.risk} text={"대신자산운용은 기업이\n오래 성장할 힘을 살피고,"} accent={["성장할"]} />
+        <Words k="risk" start={S.risk} end={S.entrust} text={"그 과정에서 마주할\n위험까지 함께 봅니다."} accent={["위험까지"]} accentColor="#6FB7E3" />
+        <Words k="entrust" start={S.entrust} end={S.promise} text={"맡겨주신 자산에는\n한 사람의 미래가 담겨 있기에,"} accent={["미래가"]} />
+        <Words k="promise" start={S.promise} end={S.hanja} text={"정직하게 판단하고\n책임 있게 운용하겠습니다."} accent={["정직하게", "책임"]} accentColor={C.green} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(90% 70% at 50% 50%, transparent 55%, #000000cc 100%)", pointerEvents: "none" }} />
       <Grain f={f} />
@@ -181,8 +205,8 @@ const Grain: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // 기준선 위 무대 (도형의 바닥 = 기준선)
-const Stage: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top: LINE_Y - 560, height: 560, display: "flex", alignItems: "flex-end", justifyContent: "center", ...style }}>
+const Stage: React.FC<{ k: (typeof ORDER)[number]; children: React.ReactNode; style?: React.CSSProperties }> = ({ k, children, style }) => (
+  <div style={{ position: "absolute", left: L[k].cx - 540, width: 1080, top: L[k].lineY - 560, height: 560, display: "flex", alignItems: "flex-end", justifyContent: "center", ...style }}>
     {children}
   </div>
 );
@@ -218,7 +242,7 @@ const Home: React.FC = () => {
   const win = sp(S.home + 26, 10, 220);
   const squash = sp(S.morning - 2, 16, 200); // 다음 장면으로 눌려 들어감
   return (
-    <Stage>
+    <Stage k="home">
       <div
         style={{
           width: 320,
@@ -245,7 +269,7 @@ const Morning: React.FC = () => {
   const up = sp(S.morning + 4, 11, 150);
   const burst = sp(S.tomorrow - 2, 18, 220);
   return (
-    <Stage style={{ overflow: "hidden" }}>
+    <Stage k="morning" style={{ overflow: "hidden" }}>
       <div
         style={{
           width: 300,
@@ -268,7 +292,7 @@ const Tomorrow: React.FC = () => {
   if (!live(f, S.tomorrow, S.market)) return null;
   const leave = sp(S.market - 3, 18, 220);
   return (
-    <Stage>
+    <Stage k="tomorrow">
       <div style={{ position: "relative", width: 640, height: 560 }}>
         {STRIPES.map((c, i) => {
           const p = sp(S.tomorrow + 2 + i * 3, 12, 170);
@@ -307,7 +331,7 @@ const Market: React.FC = () => {
   });
   const leave = sp(S.growth - 2, 18, 220);
   return (
-    <Stage>
+    <Stage k="market">
       <svg width={640} height={420} style={{ overflow: "visible", opacity: 1 - leave }}>
         <polyline points={pts.join(" ")} fill="none" stroke={C.blue} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} style={{ filter: `drop-shadow(0 0 10px ${C.blue})` }} />
         {pts.map((p, i) => {
@@ -327,7 +351,7 @@ const Growth: React.FC = () => {
   const hs = [0.3, 0.45, 0.58, 0.72, 0.86, 1];
   const drop = sp(S.risk - 3, 18, 220);
   return (
-    <Stage>
+    <Stage k="growth">
       <div style={{ display: "flex", alignItems: "flex-end", gap: 30, height: 480 }}>
         {hs.map((h, i) => {
           const p = sp(S.growth + 3 + i * 4, 11, 160);
@@ -360,7 +384,7 @@ const Risk: React.FC = () => {
   const b = sp(S.risk + 8, 12, 150);
   const leave = sp(S.entrust - 3, 18, 220);
   return (
-    <Stage style={{ alignItems: "center" }}>
+    <Stage k="risk" style={{ alignItems: "center" }}>
       <div style={{ position: "relative", width: 420, height: 420, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 - leave})` }}>
         <div style={{ position: "absolute", width: 300, height: 300, border: `4px solid ${C.green}`, transform: `rotate(${a * 45 - 90}deg) scale(${a})` }} />
         <div style={{ position: "absolute", width: 300, height: 300, border: `4px solid #6FB7E3`, transform: `rotate(${-b * 45 + 90}deg) scale(${b * 0.82})` }} />
@@ -380,11 +404,11 @@ const Entrust: React.FC = () => {
   const leave = sp(S.hanja - 2, 18, 220);
   const gap = interpolate(come, [0, 1], [380, 90]) * (1 - lock);
   return (
-    <Stage style={{ alignItems: "center" }}>
+    <div style={{ position: "absolute", left: 0, width: 1080, top: interpolate(sp(S.promise - 4, 15, 170), [0, 1], [L.entrust.lineY, L.promise.lineY]) - 560, height: 560, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ transform: `scale(${1 - leave * 0.6})`, opacity: 1 - leave }}>
         <Mark size={440} topX={-gap / 4.4} botX={gap / 4.4} top={lock > 0.6 ? D.ivory : C.teal} bot={D.ivory} glow={lock * 18 + Math.max(0, 1 - Math.abs(f - S.promise - 8) / 10) * 30} />
       </div>
-    </Stage>
+    </div>
   );
 };
 
