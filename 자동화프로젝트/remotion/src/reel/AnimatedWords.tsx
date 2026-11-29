@@ -21,8 +21,8 @@ export const AnimatedWords: React.FC<{
         <div key={li} style={{ display: "flex", flexWrap: "wrap", columnGap: fontSize * 0.28 }}>
           {line.split(" ").filter(Boolean).map((raw, wi) => {
             const i = index++;
-            const highlighted = raw.startsWith("*") && raw.endsWith("*");
-            const word = highlighted ? raw.slice(1, -1) : raw;
+            // *강조* 는 단어 일부에도 적용 가능 (예: "*무료*로")
+            const parts = raw.split(/(\*[^*]+\*)/).filter(Boolean);
             const progress = spring({
               frame: frame - delay - i * stagger,
               fps,
@@ -35,13 +35,21 @@ export const AnimatedWords: React.FC<{
                     display: "inline-block",
                     fontSize,
                     fontWeight: weight,
-                    color: highlighted ? accent : color,
+                    color,
                     letterSpacing: "-0.03em",
                     transform: `translateY(${interpolate(progress, [0, 1], [110, 0])}%)`,
                     opacity: interpolate(progress, [0, 0.4], [0, 1], { extrapolateRight: "clamp" }),
                   }}
                 >
-                  {word}
+                  {parts.map((part, pi) =>
+                    part.startsWith("*") && part.endsWith("*") ? (
+                      <span key={pi} style={{ color: accent }}>
+                        {part.slice(1, -1)}
+                      </span>
+                    ) : (
+                      <React.Fragment key={pi}>{part}</React.Fragment>
+                    ),
+                  )}
                 </span>
               </span>
             );
