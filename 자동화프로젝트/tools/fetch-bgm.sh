@@ -6,8 +6,8 @@ set -euo pipefail
 OUT="$(cd "$(dirname "$0")/.." && pwd)/remotion/public/trust"
 mkdir -p "$OUT"
 B=https://www.no-copyright-music.com/wp-content/uploads/2021/09
-TRACK=${1:-These-Little-Moments-No-Copyright-Music.com-01-These-Little-Moments}
-START=${2:-33}   # 곡에서 쓸 시작 지점(초) — 힘 있는 구간부터 바로 시작
+TRACK=${1:-This-Is-My-Time-No-Copyright-Music.com-01-This-Is-My-Time}
+START=${2:-97.21}   # 곡에서 쓸 시작 지점(초) — 힘 있는 구간부터 바로 시작
 curl -sSL -o "$OUT/bgm_full.mp3" "$B/$TRACK.mp3"
 ffmpeg -loglevel error -y -ss "$START" -t 60 -i "$OUT/bgm_full.mp3" -af "afade=t=in:d=0.02" -b:a 192k "$OUT/bgm.mp3"
 rm -f "$OUT/bgm_full.mp3"

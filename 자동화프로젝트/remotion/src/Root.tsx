@@ -5,6 +5,7 @@ import { textReelSchema, type TextReelProps } from "./reel/schema";
 import { CTA_SECONDS, TextReel, TRANSITION_FRAMES } from "./reel/TextReel";
 import sample from "../props/sample.json";
 import { DaishinReel, DAISHIN_DURATION } from "./daishin/DaishinReel";
+import { TrustReel, TRUST_DURATION, serifLoaded } from "./trust/TrustReel";
 
 const FPS = 30;
 
@@ -40,6 +41,18 @@ export const RemotionRoot: React.FC = () => {
       durationInFrames={DAISHIN_DURATION}
       calculateMetadata={async () => {
         await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="DaishinTrust"
+      component={TrustReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={TRUST_DURATION}
+      calculateMetadata={async () => {
+        await Promise.all([fontsLoaded, serifLoaded]);
         return {};
       }}
     />
