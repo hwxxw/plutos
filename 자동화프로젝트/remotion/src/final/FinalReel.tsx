@@ -493,10 +493,10 @@ const Sfx: React.FC<{ at: number; src: string; v?: number }> = ({ at, src, v = 1
 );
 const Sounds: React.FC = () => (
   <>
-    <Sfx at={SNAP} src="daishin/snap.wav" v={1} />
-    <Sfx at={SNAP} src="premium/sub.wav" v={0.55} />
+    <Sfx at={SNAP} src="daishin/snap.wav" v={0.7} />
+    <Sfx at={SNAP} src="premium/sub.wav" v={0.35} />
     <Sequence from={SNAP} layout="none">
-      <Audio src={staticFile("trust/bgm_pulse.mp3")} volume={(fr) => interpolate(fr, [0, FINAL_DURATION - SNAP - 45, FINAL_DURATION - SNAP - 2], [0.75, 0.75, 0], cl)} />
+      <Audio src={staticFile("trust/bgm_pulse.mp3")} volume={(fr) => interpolate(fr, [0, FINAL_DURATION - SNAP - 45, FINAL_DURATION - SNAP - 2], [0.6, 0.6, 0], cl)} />
     </Sequence>
     {/* 로고 이동 */}
     <Sfx at={S.home - 4} src="premium/swoosh.wav" v={0.55} />
@@ -509,11 +509,11 @@ const Sounds: React.FC = () => (
       <Sfx key={`g${t}`} at={t} src="premium/glass.wav" v={0.45} />
     ))}
     {/* 맞물림 — 낮은 울림 */}
-    <Sfx at={S.promise + 4} src="premium/sub.wav" v={0.7} />
+    <Sfx at={S.promise + 4} src="premium/sub.wav" v={0.5} />
     <Sfx at={S.hanja + 2} src="premium/shimmer.wav" v={0.5} />
     <Sfx at={S.hanja + 17} src="premium/glass.wav" v={0.4} />
     <Sfx at={S.finale} src="premium/swoosh.wav" v={0.5} />
-    <Sfx at={S.finale + 2} src="premium/sub.wav" v={0.75} />
+    <Sfx at={S.finale + 2} src="premium/sub.wav" v={0.5} />
     <Sfx at={S.finale + 14} src="premium/shimmer.wav" v={0.35} />
   </>
 );
