@@ -1,7 +1,7 @@
 # 자동화프로젝트
 
 텍스트로 마케팅 영상과 모션그래픽 릴스를 만들고, Premiere Pro와 After Effects 작업을 자동화하는 작업 폴더입니다.
-Claude Code로 이 폴더에서 작업하면 `.claude/skills/` 안의 스킬이 자동으로 로드됩니다.
+Claude Code로 이 폴더에서 작업하면 `.claude/skills/` 안의 스킬이 자동으로 로드됩니다. 전체 목록은 [SKILLS.md](SKILLS.md)에 있습니다.
 
 ## 구성
 | 폴더 | 내용 | 검증 |

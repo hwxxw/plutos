@@ -5,6 +5,8 @@ description: Adds image and video transitions (fades, wipes, zooms, glitches, pa
 
 # gl-transitions
 
+> 이 프로젝트 메모: `remotion/` 에 gl-transitions@3.4.0(339종) + @gl-transitions/remotion@2.0.0 설치됨. 목록은 `references/catalog.md`(로컬 생성). TextReel 에서는 props `glTransitions: ["이름", ...]` 로 사용, 렌더는 `--gl=swangle`.
+
 Each transition is a GLSL function `vec4 transition(vec2 uv)` that blends an outgoing image into an incoming one as `progress` goes from 0 to 1. The npm package `gl-transitions` ships every transition as GLSL, plus SkSL, GLSL ES 3.00, WGSL and Metal versions of each one that translates (`compatibility.json`), and a catalog (`gl-transitions.json`) with descriptions, tags, a `preview` progress and typed parameters. Ready-made packages wrap it for React Native Skia, Remotion, Rust, Swift and Android.
 
 ## 1. Pick a transition
