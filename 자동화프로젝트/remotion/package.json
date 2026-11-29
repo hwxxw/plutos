@@ -12,6 +12,7 @@
     "@gl-transitions/remotion": "^2.0.0",
     "@remotion/cli": "4.0.547",
     "@remotion/fonts": "4.0.547",
+    "@remotion/noise": "4.0.547",
     "@remotion/transitions": "4.0.547",
     "@remotion/zod-types": "4.0.547",
     "gl-transitions": "^3.4.0",

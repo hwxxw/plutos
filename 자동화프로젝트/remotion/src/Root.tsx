@@ -4,6 +4,7 @@ import { fontsLoaded } from "./fonts";
 import { textReelSchema, type TextReelProps } from "./reel/schema";
 import { CTA_SECONDS, TextReel, TRANSITION_FRAMES } from "./reel/TextReel";
 import sample from "../props/sample.json";
+import { DaishinReel, DAISHIN_DURATION } from "./daishin/DaishinReel";
 
 const FPS = 30;
 
@@ -18,6 +19,7 @@ const calculateMetadata: CalculateMetadataFunction<TextReelProps> = async ({ pro
 
 export const RemotionRoot: React.FC = () => {
   return (
+    <>
     <Composition
       id="TextReel"
       component={TextReel}
@@ -29,5 +31,18 @@ export const RemotionRoot: React.FC = () => {
       defaultProps={sample as TextReelProps}
       calculateMetadata={calculateMetadata}
     />
+    <Composition
+      id="DaishinVoting"
+      component={DaishinReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={DAISHIN_DURATION}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    </>
   );
 };
