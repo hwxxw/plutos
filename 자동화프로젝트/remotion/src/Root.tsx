@@ -1,0 +1,33 @@
+import React from "react";
+import { CalculateMetadataFunction, Composition } from "remotion";
+import { fontsLoaded } from "./fonts";
+import { textReelSchema, type TextReelProps } from "./reel/schema";
+import { CTA_SECONDS, TextReel, TRANSITION_FRAMES } from "./reel/TextReel";
+import sample from "../props/sample.json";
+
+const FPS = 30;
+
+// 장면 수에 따라 길이 자동 계산 (전환 구간만큼 겹침)
+const calculateMetadata: CalculateMetadataFunction<TextReelProps> = async ({ props }) => {
+  await fontsLoaded;
+  const n = props.scenes.length;
+  return {
+    durationInFrames: n * Math.round(props.sceneSeconds * FPS) + CTA_SECONDS * FPS - n * TRANSITION_FRAMES,
+  };
+};
+
+export const RemotionRoot: React.FC = () => {
+  return (
+    <Composition
+      id="TextReel"
+      component={TextReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={300}
+      schema={textReelSchema}
+      defaultProps={sample as TextReelProps}
+      calculateMetadata={calculateMetadata}
+    />
+  );
+};

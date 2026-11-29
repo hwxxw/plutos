@@ -1,0 +1,21 @@
+{
+  "template": {
+    "src": "file:///C:/templates/reel.aep",
+    "composition": "TEMPLATE",
+    "outputModule": "H.264 - Match Render Settings - 15 Mbps",
+    "outputExt": "mp4",
+    "settingsTemplate": "Best Settings"
+  },
+  "assets": [
+    { "type": "data", "layerName": "Headline", "property": "Source Text", "value": "문구만 쓰면\r영상이 자동으로" },
+    { "type": "data", "layerName": "Sub", "property": "Source Text", "value": "텍스트 → 모션그래픽 릴스" },
+    { "type": "data", "layerName": "Accent", "property": "Effects.Fill.Color", "value": [1, 0.82, 0.25] },
+    { "type": "image", "layerName": "logo.png", "src": "file:///C:/assets/logo.png" },
+    { "type": "audio", "layerName": "bgm.mp3", "src": "file:///C:/assets/bgm.mp3" }
+  ],
+  "actions": {
+    "postrender": [
+      { "module": "@nexrender/action-copy", "output": "C:/renders/reel_01.mp4" }
+    ]
+  }
+}
