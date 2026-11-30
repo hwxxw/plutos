@@ -11,6 +11,8 @@ import { FinalReel, FINAL_DURATION } from "./final/FinalReel";
 import { FxReel, FX_DURATION } from "./blue/FxReel";
 import { SuneungReel, SN_DURATION } from "./blue/SuneungReel";
 import { LeverageReel, LV_DURATION } from "./blue/LeverageReel";
+import { CastSheet } from "./blue/CastSheet";
+import { FableReel, FB_DURATION } from "./blue/FableReel";
 
 const FPS = 30;
 
@@ -119,6 +121,31 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       durationInFrames={LV_DURATION}
       defaultProps={{ vo: "vo/leverage_vo.wav", bgm: "trust/bgm_leverage.mp3" } as { vo?: string; bgm?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="PluCast"
+      component={CastSheet}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={90}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueFable"
+      component={FableReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={FB_DURATION}
+      defaultProps={{ vo: "vo/fable_vo.wav", bgm: "trust/bgm_fable.mp3" } as { vo?: string; bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};

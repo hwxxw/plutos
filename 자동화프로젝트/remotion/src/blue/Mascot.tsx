@@ -23,11 +23,11 @@ const DEFAULT_LOOK = { x: 0.85, y: -1.05 };
 
 // 등장인물 색 (같은 캐릭터, 색만 다르게)
 export const CAST = {
-  blue: { body: "#0860F4", pupil: "#0860F4", emote: "#0860F4" },
-  sky: { body: "#62A4FF", pupil: "#1446BE", emote: "#3B7DF6" },
-  indigo: { body: "#243496", pupil: "#243496", emote: "#243496" },
-  steel: { body: "#5E78C4", pupil: "#243496", emote: "#3E5BAA" },
-  navy: { body: "#18225E", pupil: "#18225E", emote: "#18225E" },
+  blue: { body: "#0860F4", pupil: "#0860F4", emote: "#0860F4", dark: "#0645B5", light: "#A7C8FF" },
+  sky: { body: "#62A4FF", pupil: "#1446BE", emote: "#3B7DF6", dark: "#3A82EE", light: "#CFE2FF" },
+  indigo: { body: "#243496", pupil: "#243496", emote: "#243496", dark: "#15206A", light: "#6474D0" },
+  steel: { body: "#5E78C4", pupil: "#243496", emote: "#3E5BAA", dark: "#3F5AA6", light: "#B6C4EC" },
+  navy: { body: "#18225E", pupil: "#18225E", emote: "#18225E", dark: "#0A1035", light: "#46559F" },
 } as const;
 export type CastColor = keyof typeof CAST;
 
@@ -69,7 +69,19 @@ export type MascotPose = {
   cap?: boolean; // 경찰 모자
   lanyard?: boolean; // 감독관 목걸이 명찰
   outfitPuff?: number; // 옷 갈아입을 때 연기 (0..1 진행)
+  // 역할 분장(기본 형태는 언제나 플루): 돼지 코·귀 / 늑대 귀·코
+  costume?: "pig" | "wolf";
+  sly?: number; // 0..1 실눈(눈꺼풀 내려옴)
+  tie?: boolean; // 넥타이 (앵커)
+  apron?: boolean; // 앞치마 (가게 주인)
+  sash?: string; // 어깨띠 글자 (예: 시장)
 };
+
+// 귀 위치(캔버스 좌표, 각도)
+const EARS = [
+  { x: 245, y: 425, r: -42 },
+  { x: 795, y: 330, r: 30 },
+];
 
 // 셔츠 단추 위치(캔버스 좌표)
 const BTN = [
@@ -263,6 +275,11 @@ export const Mascot: React.FC<MascotPose> = ({
   cap = false,
   lanyard = false,
   outfitPuff = -1,
+  costume,
+  sly = 0,
+  tie = false,
+  apron = false,
+  sash,
 }) => {
   const f = useCurrentFrame();
   const s = h / BODY_H;
@@ -367,6 +384,25 @@ export const Mascot: React.FC<MascotPose> = ({
           </>
         )}
         {layer("joints")}
+        {costume ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            {EARS.map((e, i) => (
+              <g key={i} transform={`translate(${e.x} ${e.y}) rotate(${e.r + Math.sin(f * 0.09 + seed + i * 1.7) * 5 + (i ? 1 : -1) * wide * 8})`}>
+                {costume === "pig" ? (
+                  <>
+                    <path d="M-70,30 Q-62,-80 0,-128 Q62,-80 70,30 Z" fill={cast.dark} />
+                    <path d="M-40,10 Q-34,-56 0,-86 Q34,-56 40,10 Z" fill={cast.light} />
+                  </>
+                ) : (
+                  <>
+                    <path d="M-66,40 L-8,-190 Q0,-200 8,-190 L66,40 Z" fill={cast.dark} />
+                    <path d="M-34,20 L0,-120 L34,20 Z" fill={cast.light} />
+                  </>
+                )}
+              </g>
+            ))}
+          </svg>
+        ) : null}
         {outfit === "hoodie" ? <Img src={staticFile("character/rig/outfit/hoodie_joints.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH }} /> : null}
         {(outfit === "hoodie" ? ["body", "outfit/hoodie"] : ["body"]).map((nm) => (
           <React.Fragment key={nm}>
@@ -390,6 +426,32 @@ export const Mascot: React.FC<MascotPose> = ({
               <ShirtDetail stickers={stickers} camBtn={camBtn} f={f} />
             </svg>
           </>
+        ) : null}
+        {apron ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <path d="M432,840 L420,745 M622,840 L634,745" stroke={P.white} strokeWidth={16} strokeLinecap="round" />
+            <rect x={398} y={834} width={258} height={214} rx={30} fill={P.white} stroke="#C9D6F2" strokeWidth={6} />
+            <rect x={470} y={930} width={114} height={64} rx={12} fill={P.b100} />
+            {[0, 1].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={486 + c * 28 + (r ? 14 : 0)} y={944 + r * 20} width={24} height={14} rx={2} fill={P.b400} />))}
+          </svg>
+        ) : null}
+        {tie ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <path d="M440,800 L527,842 L614,800 L600,830 L527,866 L454,830 Z" fill={P.white} />
+            <path d="M500,836 L554,836 L544,872 L510,872 Z" fill={P.b900} />
+            <g transform={`rotate(${Math.sin(f * 0.1 + seed) * 3} 527 872)`}>
+              <path d="M510,870 L544,870 L566,1000 L527,1046 L488,1000 Z" fill={P.b900} />
+              <path d="M516,910 L552,930 M512,960 L558,984" stroke={P.b600} strokeWidth={10} />
+            </g>
+          </svg>
+        ) : null}
+        {sash ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <path d="M236,700 L318,680 L872,1002 L806,1056 Z" fill={P.white} stroke="#C9D6F2" strokeWidth={6} />
+            <text x={0} y={0} transform="translate(560 870) rotate(30)" textAnchor="middle" dominantBaseline="central" fontFamily={FONT_FAMILY} fontWeight={900} fontSize={60} fill={P.b700}>
+              {sash}
+            </text>
+          </svg>
         ) : null}
         {lanyard ? (
           <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -426,10 +488,36 @@ export const Mascot: React.FC<MascotPose> = ({
               <g key={i} transform={`translate(${e.cx} ${e.cy}) scale(${eyeK} ${k * eyeK}) translate(${-e.cx} ${-e.cy})`}>
                 <ellipse cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} fill={P.cream} />
                 <circle cx={px} cy={py} r={e.pr * pupK} fill={cast.pupil} />
+                {sly > 0 ? (
+                  <g>
+                    <clipPath id={`lid${seed}_${i}`}>
+                      <ellipse cx={e.cx} cy={e.cy} rx={e.rx + 2} ry={e.ry + 2} />
+                    </clipPath>
+                    <rect x={e.cx - e.rx - 4} y={e.cy - e.ry - 4} width={e.rx * 2 + 8} height={(e.ry + 4) * (0.15 + 0.95 * sly)} fill={cast.body} clipPath={`url(#lid${seed}_${i})`} />
+                    <line x1={e.cx - e.rx} y1={e.cy - e.ry - 4 + (e.ry + 4) * (0.15 + 0.95 * sly)} x2={e.cx + e.rx} y2={e.cy - e.ry - 4 + (e.ry + 4) * (0.15 + 0.95 * sly) + (i ? -14 : 14)} stroke={cast.dark} strokeWidth={14} strokeLinecap="round" clipPath={`url(#lid${seed}_${i})`} />
+                  </g>
+                ) : null}
               </g>
             );
           })}
         </svg>
+        {costume ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            {costume === "pig" ? (
+              <g transform={`translate(530 708) scale(${1 + bob(f, seed + 4, 0.03, 50)})`}>
+                <ellipse rx={88} ry={62} fill={cast.light} stroke={cast.dark} strokeWidth={9} />
+                <ellipse cx={-30} cy={2} rx={14} ry={22} fill={cast.dark} />
+                <ellipse cx={30} cy={2} rx={14} ry={22} fill={cast.dark} />
+                <path d={`M-42,${92 - wide * 6} Q0,${118 + happy * 14 + wide * 18} 42,${92 - wide * 6}`} fill="none" stroke={P.cream} strokeWidth={16} strokeLinecap="round" />
+              </g>
+            ) : (
+              <g transform="translate(528 650)">
+                <path d="M-46,-14 Q0,-34 46,-14 Q26,34 0,40 Q-26,34 -46,-14 Z" fill={P.ink} />
+                <ellipse cx={-12} cy={-10} rx={12} ry={7} fill={P.white} opacity={0.5} />
+              </g>
+            )}
+          </svg>
+        ) : null}
         {earbud ? (
           <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
             <g transform="translate(150 600) rotate(-18)">
@@ -453,7 +541,7 @@ export const Mascot: React.FC<MascotPose> = ({
             </g>
           </svg>
         ) : null}
-        {layer("smile", {
+        {costume === "pig" ? null : layer("smile", {
           transformOrigin: "530px 730px",
           transform: `scale(${(1 + bob(f, seed, 0.025, 60)) * (1 - wide * 0.35)}, ${(1 + bob(f, seed, 0.025, 60)) * (1 + wide * 0.6)})`,
         })}
