@@ -9,24 +9,25 @@ import { FLOOR, P, bob, clamp, easeOut, lerp, pop, ramp, sway } from "./theme";
 
 // ─────────────────────────────────────────────────────────────
 // 하이닉스 2배 ETF 편 — 돈은 물탱크의 물로 보여 준다. 해설 3인칭, 물방울은 말없이 반응.
+// 장면 길이는 녹음(public/vo/leverage_vo.wav)의 문장 시작 시각에 맞춘 값.
 // 주인공(파랑), SK하이닉스 주가(하늘), 2배 ETF(남보라), 개인투자자들(하늘)
 // ─────────────────────────────────────────────────────────────
 export const LV_BEATS: Beat[] = [
-  { id: "k1", dur: 124, lines: [{ t: "내 주식이", k: "l" }, { t: "90% 떨어졌다가", k: "h" }, { t: "다시 90% 오르면,", k: "l" }] },
-  { id: "k2", dur: 66, lines: [{ t: "거의 *본전일* 것 같잖아요?", k: "h" }] },
-  { id: "k3", dur: 108, lines: [{ t: "천만 원을 넣었다면", k: "l" }, { t: "남는 건 *190만 원이에요.*", k: "h" }] },
-  { id: "k4", dur: 114, lines: [{ t: "처음 떨어질 땐", k: "l" }, { t: "천만 원에서 90%가", k: "h" }, { t: "빠지는데,", k: "l" }] },
-  { id: "k5", dur: 126, lines: [{ t: "다시 오를 땐", k: "l" }, { t: "남은 *백만 원에서*", k: "h" }, { t: "90%가 붙거든요.", k: "l" }] },
-  { id: "k6", dur: 100, lines: [{ t: "실제로 SK하이닉스 주가의", k: "l" }, { t: "하루 움직임을", k: "h" }] },
-  { id: "k7", dur: 88, lines: [{ t: "*두 배로* 따라가는", k: "h" }, { t: "ETF가 있어요.", k: "l" }] },
-  { id: "k8", dur: 82, lines: [{ t: "지난 6월 고점에", k: "l" }, { t: "천만 원어치를 샀다면,", k: "h" }] },
-  { id: "k9", dur: 100, lines: [{ t: "11월 25일엔", k: "l" }, { t: "*백만 원도* 안 남았어요.", k: "h" }] },
-  { id: "k10", dur: 106, lines: [{ t: "그런데 상장 첫날", k: "l" }, { t: "개인투자자 순매수", k: "h" }, { t: "1, 2위가", k: "l" }] },
-  { id: "k11", dur: 88, lines: [{ t: "둘 다", k: "l" }, { t: "*하이닉스 2배 ETF였어요.*", k: "h" }] },
-  { id: "k12", dur: 122, lines: [{ t: "여러분이라면 남은 백만 원,", k: "l" }, { t: "조금 더", k: "h" }, { t: "기다리실 것 같아요?", k: "l" }] },
-  { id: "k13", dur: 82, lines: [{ t: "아니면", k: "l" }, { t: "*지금이라도 빼실* 것 같아요?", k: "h" }] },
-  { id: "k14", dur: 58, lines: [{ t: "댓글로", k: "h" }, { t: "생각 들려주세요.", k: "l" }] },
-  { id: "k15", dur: 116, lines: [{ t: "팔로우하고", k: "h" }, { t: "다음 경제 이야기도 같이 봐요.", k: "l" }] },
+  { id: "k1", dur: 134, speak: 0.84, lines: [{ t: "내 주식이", k: "l" }, { t: "90% 떨어졌다가", k: "h" }, { t: "다시 90% 오르면,", k: "l" }] },
+  { id: "k2", dur: 69, speak: 0.67, lines: [{ t: "거의 *본전일* 것 같잖아요?", k: "h" }] },
+  { id: "k3", dur: 102, speak: 0.86, lines: [{ t: "천만 원을 넣었다면", k: "l" }, { t: "남는 건 *190만 원이에요.*", k: "h" }] },
+  { id: "k4", dur: 111, speak: 0.95, lines: [{ t: "처음 떨어질 땐", k: "l" }, { t: "천만 원에서 90%가", k: "h" }, { t: "빠지는데,", k: "l" }] },
+  { id: "k5", dur: 117, speak: 0.95, lines: [{ t: "다시 오를 땐", k: "l" }, { t: "남은 *백만 원에서*", k: "h" }, { t: "90%가 붙거든요.", k: "l" }] },
+  { id: "k6", dur: 99, speak: 0.94, lines: [{ t: "실제로 SK하이닉스 주가의", k: "l" }, { t: "하루 움직임을", k: "h" }] },
+  { id: "k7", dur: 87, speak: 0.88, lines: [{ t: "*두 배로* 따라가는", k: "h" }, { t: "ETF가 있어요.", k: "l" }] },
+  { id: "k8", dur: 111, speak: 0.95, lines: [{ t: "지난 6월 고점에", k: "l" }, { t: "천만 원어치를 샀다면,", k: "h" }] },
+  { id: "k9", dur: 100, speak: 0.75, lines: [{ t: "11월 25일엔", k: "l" }, { t: "*백만 원도* 안 남았어요.", k: "h" }] },
+  { id: "k10", dur: 115, speak: 0.94, lines: [{ t: "그런데 상장 첫날", k: "l" }, { t: "개인투자자 순매수", k: "h" }, { t: "1, 2위가", k: "l" }] },
+  { id: "k11", dur: 77, speak: 0.84, lines: [{ t: "둘 다", k: "l" }, { t: "*하이닉스 2배 ETF였어요.*", k: "h" }] },
+  { id: "k12", dur: 137, speak: 0.89, lines: [{ t: "여러분이라면 남은 백만 원,", k: "l" }, { t: "조금 더", k: "h" }, { t: "기다리실 것 같아요?", k: "l" }] },
+  { id: "k13", dur: 69, speak: 0.78, lines: [{ t: "아니면", k: "l" }, { t: "*지금이라도 빼실* 것 같아요?", k: "h" }] },
+  { id: "k14", dur: 48, speak: 0.86, lines: [{ t: "댓글로", k: "h" }, { t: "생각 들려주세요.", k: "l" }] },
+  { id: "k15", dur: 112, speak: 0.53, lines: [{ t: "팔로우하고", k: "h" }, { t: "다음 경제 이야기도 같이 봐요.", k: "l" }] },
 ];
 const STARTS: Record<string, number> = {};
 {
@@ -713,7 +714,7 @@ const Sfx: React.FC<{ at: number; src: string; v?: number }> = ({ at, src, v = 1
 
 const Sounds: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm }) => {
   const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-  const base = vo ? 0.14 : 0.36;
+  const base = vo ? 0.2 : 0.36;
   return (
     <>
       {bgm ? <Audio src={staticFile(bgm)} volume={(fr) => interpolate(fr, [0, 4, LV_DURATION - 36, LV_DURATION - 1], [0, base, base, 0], cl)} /> : null}
@@ -800,7 +801,7 @@ export const LeverageReel: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm 
       </AbsoluteFill>
       <Notes f={f} />
       {LV_BEATS.map((b) => (
-        <Kinetic key={b.id} beat={b} start={STARTS[b.id]} />
+        <Kinetic key={b.id} beat={b} start={STARTS[b.id]} speak={b.speak ?? 0.72} />
       ))}
       <PaperGrain />
       <Sounds vo={vo} bgm={bgm} />
