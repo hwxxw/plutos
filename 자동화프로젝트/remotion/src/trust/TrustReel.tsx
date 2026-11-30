@@ -16,13 +16,9 @@ import { FONT_FAMILY } from "../fonts";
 import { C } from "../daishin/brand";
 import { LogoMark, Wordmark } from "../daishin/Logo";
 
-// 한자 大信 전용 명조 (Noto Serif KR, OFL) — 필요한 글자가 든 서브셋 2개
-export const SERIF = "NotoSerifKR";
-export const serifLoaded = Promise.all(
-  ["noto-serif-kr-100-700-normal.woff2", "noto-serif-kr-108-700-normal.woff2"].map((f) =>
-    loadFont({ family: SERIF, url: staticFile(`fonts/${f}`), weight: "700" }),
-  ),
-);
+// 한자 大信 전용 고딕 (Noto Sans SC, OFL) — 大·信이 들어 있는 서브셋
+export const SERIF = "NotoSansSCHanja";
+export const serifLoaded = loadFont({ family: SERIF, url: staticFile("fonts/noto-sans-sc-118-700-normal.woff2"), weight: "700" });
 
 // ─── 타임라인 (30fps) ─────────────────────────────────────────────
 export const T = {
