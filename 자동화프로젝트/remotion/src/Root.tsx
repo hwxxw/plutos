@@ -8,6 +8,7 @@ import { DaishinReel, DAISHIN_DURATION } from "./daishin/DaishinReel";
 import { TrustReel, TRUST_DURATION, serifLoaded } from "./trust/TrustReel";
 import { PulseReel, PULSE_DURATION } from "./pulse/PulseReel";
 import { FinalReel, FINAL_DURATION } from "./final/FinalReel";
+import { FxReel, FX_DURATION } from "./blue/FxReel";
 
 const FPS = 30;
 
@@ -79,6 +80,19 @@ export const RemotionRoot: React.FC = () => {
       durationInFrames={FINAL_DURATION}
       calculateMetadata={async () => {
         await Promise.all([fontsLoaded, serifLoaded]);
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueFx"
+      component={FxReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={FX_DURATION}
+      defaultProps={{ bgm: "trust/bgm_pulse.mp3" } as { vo?: string; bgm?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
         return {};
       }}
     />

@@ -1,0 +1,359 @@
+import React from "react";
+import { Img, staticFile, useCurrentFrame } from "remotion";
+import { FONT_FAMILY } from "../fonts";
+import { P, bob, clamp, wig } from "./theme";
+
+// 캐릭터 리그: tools/mascot_rig.py 로 분리한 레이어(1060x1170 캔버스, 원본 좌표 -100,-50)
+// 말은 하지 않는다. 표정·몸짓·작은 기호(?, !, 땀, 반짝임, 하트, 생각 풍선)로만 반응한다.
+const CW = 1060;
+const CH = 1170;
+const ANCHOR = { x: 527, y: 1148 };
+const BODY_H = 1125;
+const PIV = {
+  armR: { x: 885, y: 685 },
+  armL: { x: 156, y: 762 },
+  legL: { x: 398, y: 1030 },
+  legR: { x: 622, y: 1030 },
+};
+const EYES = [
+  { cx: 370, cy: 557, rx: 116, ry: 118, pr: 44 },
+  { cx: 687, cy: 515, rx: 112, ry: 114, pr: 43 },
+];
+const DEFAULT_LOOK = { x: 0.85, y: -1.05 };
+
+// 등장인물 색 (같은 캐릭터, 색만 다르게)
+export const CAST = {
+  blue: { body: "#0860F4", pupil: "#0860F4", emote: "#0860F4" },
+  sky: { body: "#62A4FF", pupil: "#1446BE", emote: "#3B7DF6" },
+  indigo: { body: "#243496", pupil: "#243496", emote: "#243496" },
+} as const;
+export type CastColor = keyof typeof CAST;
+
+export type Emote = "?" | "!" | "!!" | "sweat" | "spark" | "heart" | "note";
+
+export type MascotPose = {
+  x: number;
+  y: number;
+  h?: number;
+  seed?: number;
+  color?: CastColor;
+  look?: { x: number; y: number };
+  wave?: number;
+  walk?: number;
+  lift?: number;
+  squash?: number;
+  shake?: number;
+  nod?: number;
+  tilt?: number;
+  flip?: boolean;
+  opacity?: number;
+  shadow?: boolean;
+  happy?: number; // 0..1 눈웃음(^ ^)
+  wide?: number; // 0..1 놀란 눈
+  armUp?: number; // 0..1 오른팔 번쩍
+  armLUp?: number; // 0..1 왼팔 번쩍
+  emote?: Emote;
+  emoteT?: number; // 기호가 나타난 뒤 지난 프레임 (음수면 안 보임)
+  think?: React.ReactNode; // 생각 풍선 안 그림 (220x150 영역, 가운데 0,0)
+  thinkT?: number;
+  thinkOut?: number; // 0..1 풍선 사라짐
+  // 프레임별 위치(바닥 기준 y 에서 점프 높이를 뺀 값). 주면 물방울 꼭지가 움직임 방향에 따라 휘고 출렁인다.
+  motion?: (fr: number) => { x: number; y: number };
+};
+
+// ── 물방울 꼭지(머리 위 뾰족한 끝) ──
+// 캔버스 위쪽 TAIL_CUT px 을 가는 띠로 나눠 위로 갈수록 더 크게 옆으로 밀어 '휘어짐'을 만든다.
+const TAIL_CUT = 300;
+const TAIL_SLICES = 30;
+const tailWeight = (y: number) => Math.pow(clamp((TAIL_CUT - y) / TAIL_CUT), 1.6);
+
+// 이동 속도를 목표로 하는 감쇠 스프링(과거 프레임을 다시 계산해 결정적으로 구한다)
+const tailSpring = (f: number, motion: (fr: number) => { x: number; y: number }, s: number) => {
+  const N = 70;
+  const w = 0.3;
+  const z = 0.24;
+  let th = 0;
+  let vel = 0;
+  let prev = motion(f - N - 1);
+  for (let k = f - N; k <= f; k++) {
+    const p = motion(k);
+    const vx = (p.x - prev.x) / s; // 캔버스 px/프레임
+    const rise = -(p.y - prev.y) / s;
+    prev = p;
+    const target = Math.max(-95, Math.min(95, -vx * 2.6 + rise * 0.9));
+    const acc = w * w * (target - th) - 2 * z * w * vel;
+    vel += acc;
+    th += vel;
+  }
+  return th;
+};
+
+const blinkAmount = (f: number, seed: number) => {
+  const period = 92;
+  const k = Math.floor((f + seed * 41) / period);
+  const ph = (((f + seed * 41) % period) + period) % period;
+  const one = (p: number) => (p >= 0 && p < 7 ? 1 - Math.abs(p - 3.5) / 3.5 : 0);
+  return Math.max(one(ph - 20), k % 3 === 1 ? one(ph - 30) : 0);
+};
+
+const popScale = (t: number) => {
+  if (t < 0) return 0;
+  // 빠르게 튀어나와 살짝 넘쳤다가 자리 잡기
+  const x = Math.min(1, t / 9);
+  return x < 1 ? 1.18 * Math.sin((x * Math.PI) / 2) : 1 + 0.18 * Math.exp(-(t - 9) / 4) * Math.cos((t - 9) * 0.7);
+};
+
+const EmoteG: React.FC<{ type: Emote; t: number; color: string; f: number }> = ({ type, t, color, f }) => {
+  const s = popScale(t);
+  const fade = clamp(1 - (t - 34) / 8);
+  if (s <= 0 || fade <= 0) return null;
+  const font = { fontFamily: FONT_FAMILY, fontWeight: 900 } as const;
+  if (type === "?" || type === "!" || type === "!!") {
+    return (
+      <g transform={`scale(${s}) rotate(${type === "?" ? -8 + Math.sin(f * 0.15) * 6 : 10 + Math.sin(f * 0.3) * 4})`} opacity={fade}>
+        <circle r={46} fill={P.cream} stroke={color} strokeWidth={6} />
+        <text textAnchor="middle" dominantBaseline="central" y={3} fontSize={type === "!!" ? 50 : 60} fill={color} {...font} letterSpacing="-0.08em">
+          {type}
+        </text>
+      </g>
+    );
+  }
+  if (type === "sweat") {
+    const dy = Math.min(1, t / 26) * 34;
+    return (
+      <g transform={`translate(0 ${dy}) scale(${Math.min(1, s)})`} opacity={fade}>
+        <path d="M0,-30 C8,-16 18,-4 18,8 C18,20 10,27 0,27 C-10,27 -18,20 -18,8 C-18,-4 -8,-16 0,-30 Z" fill={P.b300} stroke={color} strokeWidth={4} />
+      </g>
+    );
+  }
+  if (type === "spark") {
+    return (
+      <g opacity={fade}>
+        {[0, 1, 2].map((i) => {
+          const a = -0.9 + i * 0.9;
+          const r = 30 + Math.min(1, t / 10) * 40;
+          const sc = popScale(t - i * 3) * 0.9;
+          return (
+            <path
+              key={i}
+              transform={`translate(${Math.cos(a) * r} ${Math.sin(a) * r - 10}) scale(${sc}) rotate(${f * 3 + i * 30})`}
+              d="M0,-20 L5,-5 L20,0 L5,5 L0,20 L-5,5 L-20,0 L-5,-5 Z"
+              fill={i === 1 ? color : P.b300}
+            />
+          );
+        })}
+      </g>
+    );
+  }
+  if (type === "heart") {
+    return (
+      <g opacity={fade}>
+        {[0, 1].map((i) => {
+          const tt = t - i * 8;
+          if (tt < 0) return null;
+          const up = tt * 2.2;
+          return (
+            <path
+              key={i}
+              transform={`translate(${(i ? 34 : -20) + Math.sin(tt * 0.2) * 8} ${-up}) scale(${Math.min(1, popScale(tt)) * (i ? 0.7 : 1)})`}
+              d="M0,14 C-26,-4 -18,-26 0,-14 C18,-26 26,-4 0,14 Z"
+              fill={i ? P.b400 : color}
+            />
+          );
+        })}
+      </g>
+    );
+  }
+  // note ♪
+  return (
+    <g transform={`translate(${Math.sin(t * 0.2) * 6} ${-t * 1.2}) scale(${Math.min(1, s)})`} opacity={fade}>
+      <text textAnchor="middle" dominantBaseline="central" fontSize={64} fill={color} {...font}>
+        ♪
+      </text>
+    </g>
+  );
+};
+
+export const Mascot: React.FC<MascotPose> = ({
+  x,
+  y,
+  h = 380,
+  seed = 1,
+  color = "blue",
+  look,
+  wave = 0,
+  walk = 0,
+  lift = 0,
+  squash = 0,
+  shake = 0,
+  nod = 0,
+  tilt = 0,
+  flip = false,
+  opacity = 1,
+  shadow = true,
+  happy = 0,
+  wide = 0,
+  armUp = 0,
+  armLUp = 0,
+  emote,
+  emoteT = -1,
+  think,
+  thinkT = -1,
+  thinkOut = 0,
+  motion,
+}) => {
+  const f = useCurrentFrame();
+  const s = h / BODY_H;
+  const cast = CAST[color];
+
+  // 꼭지 흔들림 = 이동 반응(스프링) + 걸음 + 가만히 있을 때의 살랑임
+  const walkPh0 = f * 0.42 + seed;
+  const tailWorld =
+    (motion ? tailSpring(f, motion, s) : 0) +
+    walk * Math.sin(walkPh0 - 0.8) * 16 +
+    Math.sin(f * 0.085 + seed * 1.3) * 9 +
+    wig(f, seed + 51, 0.03) * 7 +
+    shake * Math.sin(f * 0.9 - 0.9) * 30;
+  const tail = (flip ? -1 : 1) * tailWorld;
+
+  // 숨쉬기 + 미세한 몸 흔들림 (항상)
+  const br = Math.sin((f / 78) * Math.PI * 2 + seed);
+  const nodK = nod * Math.max(0, Math.sin(f * 0.55));
+  const sy = (1 + br * 0.018) * (1 - squash * 0.14) * (1 - nodK * 0.07);
+  const sx = (1 - br * 0.01) * (1 + squash * 0.12);
+  const walkPh = f * 0.42 + seed;
+  const walkBob = walk * Math.abs(Math.sin(walkPh)) * 22;
+  const rot = tilt + wig(f, seed + 5, 0.015) * 1.6 + shake * Math.sin(f * 0.9) * 7 + walk * Math.sin(walkPh) * 2.5;
+
+  // 눈: 깜빡임 + 두리번 + 놀람/웃음
+  const blink = happy > 0.5 ? 0 : blinkAmount(f, seed);
+  const idleLook = {
+    x: DEFAULT_LOOK.x * 0.6 + wig(f, seed + 11, 0.018) * 0.55,
+    y: DEFAULT_LOOK.y * 0.6 + wig(f, seed + 23, 0.018) * 0.45,
+  };
+  const lk = look ?? idleLook;
+  const jitter = { x: wig(f, seed + 31, 0.08) * 0.06, y: wig(f, seed + 37, 0.08) * 0.06 };
+
+  const armRrot = wig(f, seed + 3, 0.02) * 5 + wave * (Math.sin(f * 0.5) * 20 - 4) - armUp * (38 + Math.sin(f * 0.4) * 6);
+  const armLrot = wig(f, seed + 7, 0.02) * 5 + walk * Math.sin(walkPh) * 10 + armLUp * (48 + Math.sin(f * 0.4 + 1) * 6);
+  const legLlift = walk * Math.max(0, Math.sin(walkPh)) * 26;
+  const legRlift = walk * Math.max(0, -Math.sin(walkPh)) * 26;
+
+  const layer = (name: string, extra?: React.CSSProperties) => (
+    <Img
+      src={staticFile(name === "smile" ? "character/rig/smile.png" : `character/rig/${color}/${name}.png`)}
+      style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...extra }}
+    />
+  );
+  const rotAt = (p: { x: number; y: number }, deg: number, ty = 0): React.CSSProperties => ({
+    transformOrigin: `${p.x}px ${p.y}px`,
+    transform: `translateY(${-ty}px) rotate(${deg}deg)`,
+  });
+
+  const shW = h * 0.62 * (1 - Math.min(0.5, (lift + walkBob * s) / 400));
+  const eyeK = 1 + wide * 0.1;
+  const pupK = 1 - wide * 0.3;
+  const headX = (flip ? -1 : 1) * h * 0.22;
+  const headY = -h * 1.08 - lift;
+  const thinkS = popScale(thinkT) * (1 - thinkOut);
+
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: 0, height: 0, opacity }}>
+      {shadow ? (
+        <div
+          style={{
+            position: "absolute",
+            left: -shW / 2,
+            top: -8,
+            width: shW,
+            height: 18,
+            borderRadius: "50%",
+            background: P.floor,
+            opacity: 0.22,
+            filter: "blur(3px)",
+          }}
+        />
+      ) : null}
+      <div
+        style={{
+          position: "absolute",
+          left: -ANCHOR.x,
+          top: -ANCHOR.y,
+          width: CW,
+          height: CH,
+          transformOrigin: `${ANCHOR.x}px ${ANCHOR.y}px`,
+          transform: `translateY(${-lift - walkBob * s}px) scale(${s * (flip ? -1 : 1)}, ${s}) rotate(${rot}deg) scale(${sx}, ${sy})`,
+        }}
+      >
+        {layer("legL", rotAt(PIV.legL, -walk * Math.sin(walkPh) * 5, legLlift))}
+        {layer("legR", rotAt(PIV.legR, walk * Math.sin(walkPh) * 5, legRlift))}
+        {layer("armL", rotAt(PIV.armL, armLrot))}
+        {layer("armR", rotAt(PIV.armR, armRrot))}
+        {layer("joints")}
+        {layer("body", { clipPath: `inset(${TAIL_CUT - 4}px 0px 0px 0px)` })}
+        {Array.from({ length: TAIL_SLICES }).map((_, i) => {
+          const sh = TAIL_CUT / TAIL_SLICES;
+          const top = i * sh;
+          const dx = tail * tailWeight(top + sh / 2);
+          return (
+            <div key={i} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, transform: `translateX(${dx}px)` }}>
+              {layer("body", { clipPath: `inset(${Math.max(0, top - 4)}px 0px ${CH - (top + sh + 4)}px 0px)` })}
+            </div>
+          );
+        })}
+        <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          {EYES.map((e, i) => {
+            if (happy > 0.5) {
+              // 눈웃음: 위로 볼록한 굵은 선
+              return (
+                <path
+                  key={i}
+                  d={`M${e.cx - e.rx * 0.75},${e.cy + 20} Q${e.cx},${e.cy - e.ry * 0.95} ${e.cx + e.rx * 0.75},${e.cy + 20}`}
+                  stroke={P.cream}
+                  strokeWidth={40}
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              );
+            }
+            const maxX = e.rx - e.pr - 10;
+            const maxY = e.ry - e.pr - 10;
+            const px = e.cx + Math.max(-1, Math.min(1, (lk.x + jitter.x) * 0.75)) * maxX;
+            const py = e.cy + Math.max(-1, Math.min(1, (lk.y + jitter.y) * 0.75)) * maxY;
+            const k = 1 - blink * 0.93;
+            return (
+              <g key={i} transform={`translate(${e.cx} ${e.cy}) scale(${eyeK} ${k * eyeK}) translate(${-e.cx} ${-e.cy})`}>
+                <ellipse cx={e.cx} cy={e.cy} rx={e.rx} ry={e.ry} fill={P.cream} />
+                <circle cx={px} cy={py} r={e.pr * pupK} fill={cast.pupil} />
+              </g>
+            );
+          })}
+        </svg>
+        {layer("smile", {
+          transformOrigin: "530px 730px",
+          transform: `scale(${(1 + bob(f, seed, 0.025, 60)) * (1 - wide * 0.35)}, ${(1 + bob(f, seed, 0.025, 60)) * (1 + wide * 0.6)})`,
+        })}
+      </div>
+      {/* 머리 위 반응 기호 (말 대신) */}
+      {emote && emoteT >= 0 ? (
+        <svg width={1} height={1} style={{ position: "absolute", left: headX, top: headY + bob(f, seed + 2, 4, 40), overflow: "visible" }}>
+          <EmoteG type={emote} t={emoteT} color={cast.emote} f={f} />
+        </svg>
+      ) : null}
+      {think && thinkT >= 0 && thinkS > 0.01 ? (
+        <svg
+          width={1}
+          height={1}
+          style={{ position: "absolute", left: (flip ? -1 : 1) * h * 0.2, top: -h * 1.38 - lift + bob(f, seed + 9, 5, 80), overflow: "visible" }}
+        >
+          <g transform={`scale(${thinkS})`}>
+            <circle cx={-90} cy={150} r={12} fill={P.white} stroke={P.b300} strokeWidth={4} />
+            <circle cx={-60} cy={112} r={20} fill={P.white} stroke={P.b300} strokeWidth={4} />
+            <ellipse cx={0} cy={0} rx={190} ry={112} fill={P.white} stroke={P.b300} strokeWidth={5} />
+            {think}
+          </g>
+        </svg>
+      ) : null}
+    </div>
+  );
+};
