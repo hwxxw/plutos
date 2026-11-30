@@ -4,3 +4,5 @@ Licensed under the SIL Open Font License, Version 1.1. https://openfontlicense.o
 Noto Serif KR (https://github.com/notofonts/noto-cjk) — SIL Open Font License 1.1 (via @fontsource/noto-serif-kr)
 
 Noto Sans SC (https://github.com/notofonts/noto-cjk) — SIL Open Font License 1.1 (via @fontsource/noto-sans-sc)
+
+Nanum Myeongjo (https://github.com/naver/nanumfont) — SIL Open Font License 1.1 (via @fontsource/nanum-myeongjo)

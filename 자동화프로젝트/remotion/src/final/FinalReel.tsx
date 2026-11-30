@@ -5,7 +5,7 @@ import { interpolate as flubber } from "flubber";
 import { FONT_FAMILY } from "../fonts";
 import { C, STRIPES } from "../daishin/brand";
 import { BOTTOM_PIECE, TOP_PIECE, Wordmark } from "../daishin/Logo";
-import { SERIF } from "../trust/TrustReel";
+import { serifFor } from "../trust/TrustReel";
 
 // ─── 최종본 v2 (30초) ───────────────────────────────────────────────
 // 0~2초 정적 → 딱! 흰 로고 + 음악 드롭 → 1초 뒤 로고가 움직이며 시작
@@ -445,7 +445,7 @@ const Hanja: React.FC = () => {
   const leave = sp(S.finale - 3, 18, 220);
   const Char: React.FC<{ ch: string; label: string; p: number; lp: number; color: string }> = ({ ch, label, p, lp, color }) => (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 400 }}>
-      <div style={{ fontFamily: SERIF, fontSize: 340, fontWeight: 700, lineHeight: 1, color: D.ivory, transform: `translateY(${(1 - p) * -80}px) scale(${interpolate(p, [0, 1], [1.25, 1])})`, opacity: Math.min(1, p * 1.5) }}>{ch}</div>
+      <div style={{ fontFamily: serifFor(ch), fontSize: 340, fontWeight: 700, lineHeight: 1, color: D.ivory, transform: `translateY(${(1 - p) * -80}px) scale(${interpolate(p, [0, 1], [1.25, 1])})`, opacity: Math.min(1, p * 1.5) }}>{ch}</div>
       <div style={{ marginTop: 34, height: 3, width: 170 * lp, background: color, boxShadow: `0 0 12px ${color}` }} />
       <div style={{ overflow: "hidden", marginTop: 20 }}>
         <div style={{ fontSize: 58, fontWeight: 700, color: "#C9D2DA", letterSpacing: "0.18em", transform: `translateY(${(1 - lp) * 110}%)` }}>{label}</div>

@@ -17,8 +17,15 @@ import { C } from "../daishin/brand";
 import { LogoMark, Wordmark } from "../daishin/Logo";
 
 // 한자 大信 전용 고딕 (Noto Sans SC, OFL) — 大·信이 들어 있는 서브셋
-export const SERIF = "NotoSansSCHanja";
-export const serifLoaded = loadFont({ family: SERIF, url: staticFile("fonts/noto-sans-sc-118-700-normal.woff2"), weight: "700" });
+// 한자 大·信 전용 나눔명조 (OFL) — 글자마다 다른 파일에 있어 글꼴 이름을 나눠 로드
+export const SERIF_DA = "NanumMyeongjoDa";
+export const SERIF_SIN = "NanumMyeongjoSin";
+export const SERIF = SERIF_DA;
+export const serifFor = (ch: string) => (ch === "信" ? SERIF_SIN : SERIF_DA);
+export const serifLoaded = Promise.all([
+  loadFont({ family: SERIF_DA, url: staticFile("fonts/nanum-myeongjo-108-700-normal.woff2"), weight: "700" }),
+  loadFont({ family: SERIF_SIN, url: staticFile("fonts/nanum-myeongjo-100-700-normal.woff2"), weight: "700" }),
+]);
 
 // ─── 타임라인 (30fps) ─────────────────────────────────────────────
 export const T = {
@@ -561,7 +568,7 @@ export const TrustReel: React.FC = () => {
                 { h: "信", m: "믿을 신", p: mid },
               ].map((c, i) => (
                 <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 300 }}>
-                  <div style={{ fontFamily: SERIF, fontSize: 280, fontWeight: 700, color: C.ink, lineHeight: 1 }}>{c.h}</div>
+                  <div style={{ fontFamily: serifFor(c.h), fontSize: 280, fontWeight: 700, color: C.ink, lineHeight: 1 }}>{c.h}</div>
                   <div
                     style={{
                       marginTop: 36,
