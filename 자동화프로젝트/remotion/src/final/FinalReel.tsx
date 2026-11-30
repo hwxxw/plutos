@@ -184,7 +184,7 @@ export const FinalReel: React.FC = () => {
         <Words k="growth" start={S.growth + 8} end={S.risk} text={"대신자산운용은 기업이\n오래 성장할 힘을 살피고,"} accent={["성장할"]} />
         <Words k="risk" start={S.risk + 8} end={S.entrust} text={"그 과정에서 마주할\n위험까지 함께 봅니다."} accent={["위험까지"]} accentColor="#6FB7E3" />
         <Words k="entrust" start={S.entrust + 8} end={S.promise} text={"맡겨주신 자산에는\n한 사람의 미래가 담겨 있기에,"} accent={["미래가"]} />
-        <Words k="promise" start={S.promise + 8} end={S.hanja} text={"정직하게 판단하고\n책임 있게 운용하겠습니다."} accent={["정직하게", "책임"]} accentColor={C.green} />
+        <Words k="promise" start={S.promise + 8} end={S.hanja} text={"정직하게 판단하고\n책임 있게 운용하겠습니다."} accent={["정직하게", "책임"]} accentColor={C.green} enter="fade" />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(90% 70% at 50% 50%, transparent 55%, #000000cc 100%)", pointerEvents: "none" }} />
       <Grain f={f} />
