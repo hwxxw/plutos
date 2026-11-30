@@ -10,6 +10,7 @@ import { PulseReel, PULSE_DURATION } from "./pulse/PulseReel";
 import { FinalReel, FINAL_DURATION } from "./final/FinalReel";
 import { FxReel, FX_DURATION } from "./blue/FxReel";
 import { SuneungReel, SN_DURATION } from "./blue/SuneungReel";
+import { LeverageReel, LV_DURATION } from "./blue/LeverageReel";
 
 const FPS = 30;
 
@@ -105,6 +106,19 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       durationInFrames={SN_DURATION}
       defaultProps={{ bgm: "trust/bgm_suneung.mp3", bgmLp: "trust/bgm_suneung_lp.mp3" } as { vo?: string; bgm?: string; bgmLp?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueLeverage"
+      component={LeverageReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={LV_DURATION}
+      defaultProps={{ bgm: "trust/bgm_leverage.mp3" } as { vo?: string; bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
