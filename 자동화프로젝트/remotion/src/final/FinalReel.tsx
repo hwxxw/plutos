@@ -407,16 +407,35 @@ const MorphStarLogo: React.FC = () => {
   if (f < S.risk + 2 || f > S.hanja - 2) return null;
   const appear = ramp(f, S.risk + 2, 24);
   const m = ramp(f, S.entrust - 4, S.promise - 2 - (S.entrust - 4), 0, 1, Easing.bezier(0.45, 0, 0.2, 1));
-  // 네온: 정직하게 장면에서 서서히 켜짐 (급격한 전환 없음)
+  // 위협적 박동: 매 박마다 통 튀어오르며 가시가 뾰족하게 늘어남 (로고 변형 직전 원래 모양으로 수렴)
+  const env = 1 - ramp(f, S.entrust - 30, 26);
+  const ph = ((f - S.risk) % BEAT) / BEAT;
+  const spike = Math.exp(-ph * 5) * env;
+  const rO = 1 + 0.32 * spike;
+  const rI = 1 + 0.6 * spike;
+  const wob = Math.sin(f / 9) * 3 * env;
+  const jump = -38 * spike;
   const neon = ramp(f, S.promise - 2, 40, 0, 1, Easing.bezier(0.3, 0, 0.2, 1));
   const leave = ramp(f, S.hanja - 14, 12);
   const color = interpolateColors(m, [0, 1], [C.teal, D.ivory]);
-  const glowA = Math.round(40 + neon * 160).toString(16).padStart(2, "0");
+  const glowA = Math.round(40 + neon * 160 + spike * 60).toString(16).padStart(2, "0");
+  const topD = m > 0 ? STAR_TO_TOP(m) : starPath(150, 150, 130 * rO, 52 * rI, 7);
+  const botD = m > 0 ? STAR_TO_BOT(m) : starPath(150, 150, 96 * rO, 36 * rI, 5);
   return (
-    <div style={{ position: "absolute", left: 390, top: 680, width: 300, height: 300, opacity: appear * (1 - leave) }}>
-      <svg width={300} height={300} viewBox="0 0 300 300" style={{ overflow: "visible", filter: `drop-shadow(0 0 ${4 + neon * 22}px ${C.teal}${glowA})` }}>
-        <path d={STAR_TO_TOP(m)} fill={color} />
-        <path d={STAR_TO_BOT(m)} fill={color} />
+    <div
+      style={{
+        position: "absolute",
+        left: 390,
+        top: 680,
+        width: 300,
+        height: 300,
+        opacity: appear * (1 - leave),
+        transform: `translate(0px, ${jump}px) rotate(${wob}deg)`,
+      }}
+    >
+      <svg width={300} height={300} viewBox="0 0 300 300" style={{ overflow: "visible", filter: `drop-shadow(0 0 ${4 + neon * 22 + spike * 10}px ${C.teal}${glowA})` }}>
+        <path d={topD} fill={color} />
+        <path d={botD} fill={color} />
       </svg>
     </div>
   );
