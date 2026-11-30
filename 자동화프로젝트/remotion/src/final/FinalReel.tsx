@@ -297,7 +297,7 @@ const Home: React.FC = () => {
   );
 };
 
-// ── 3. 내일: 같은 중심에서 반원 호 5개가 차례로 그려져 펼쳐짐 (막대 아님) ──
+// ── 3. 내일: 같은 중심에서 반원 호 5개가 가운데에서 양쪽으로 펼쳐짐 (끝점이 튀지 않음) ──
 const Tomorrow: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
@@ -306,9 +306,18 @@ const Tomorrow: React.FC = () => {
   return (
     <Stage k="tomorrow">
       <svg width={640} height={420} viewBox="0 0 640 420" style={{ overflow: "visible", opacity: 1 - leave }}>
+        <defs>
+          {[0, 1, 2, 3, 4].map((i) => {
+            const w = 640 * ramp(f, S.tomorrow + 2 + i * 5, 26);
+            return (
+              <clipPath key={i} id={`tmr${i}`}>
+                <rect x={320 - w / 2} y={0} width={w} height={420} />
+              </clipPath>
+            );
+          })}
+        </defs>
         {[0, 1, 2, 3, 4].map((i) => {
           const r = 90 + i * 45;
-          const p = sp(S.tomorrow + 2 + i * 5, 14, 170);
           return (
             <path
               key={i}
@@ -317,9 +326,7 @@ const Tomorrow: React.FC = () => {
               stroke={STRIPES[i + 1]}
               strokeWidth={6}
               strokeLinecap="round"
-              pathLength={1}
-              strokeDasharray="1 1"
-              strokeDashoffset={1 - p}
+              clipPath={`url(#tmr${i})`}
               style={{ filter: `drop-shadow(0 0 8px ${STRIPES[i + 1]})` }}
             />
           );
@@ -329,26 +336,32 @@ const Tomorrow: React.FC = () => {
   );
 };
 
-// ── 4. 시장: 꺾은선이 빠르게 출렁 (1.5초) ──
+// ── 4. 시장: 꺾은선이 왼쪽에서 오른쪽으로 천천히 펼쳐지며 출렁 (1.5초) ──
 const Market: React.FC = () => {
   const f = useCurrentFrame();
-  const sp = useSp();
   if (!live(f, S.market, S.growth)) return null;
-  const draw = sp(S.market + 1, 16, 220);
+  const draw = ramp(f, S.market + 1, 30);
   const pts = Array.from({ length: 9 }).map((_, i) => {
     const x = 40 + i * 70;
     const y = 300 - (noise2D("mk", i * 0.5, f / 45) * 110 + 40);
     return `${x},${y}`;
   });
-  const leave = sp(S.growth - 2, 18, 220);
+  const leave = ramp(f, S.growth - 14, 12);
   return (
     <Stage k="market">
-      <svg width={640} height={420} style={{ overflow: "visible", opacity: 1 - leave }}>
-        <polyline points={pts.join(" ")} fill="none" stroke={C.blue} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} style={{ filter: `drop-shadow(0 0 10px ${C.blue})` }} />
-        {pts.map((p, i) => {
-          const [x, y] = p.split(",").map(Number);
-          return <circle key={i} cx={x} cy={y} r={9} fill={D.ivory} opacity={draw > i / 9 ? 1 : 0} />;
-        })}
+      <svg width={640} height={420} viewBox="0 0 640 420" style={{ overflow: "visible", opacity: 1 - leave }}>
+        <defs>
+          <clipPath id="mktClip">
+            <rect x={0} y={-40} width={640 * draw} height={500} />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#mktClip)">
+          <polyline points={pts.join(" ")} fill="none" stroke={C.blue} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 10px ${C.blue})` }} />
+          {pts.map((p, i) => {
+            const [x, y] = p.split(",").map(Number);
+            return <circle key={i} cx={x} cy={y} r={9} fill={D.ivory} />;
+          })}
+        </g>
       </svg>
     </Stage>
   );
@@ -419,6 +432,14 @@ const MorphStarLogo: React.FC = () => {
   const leave = ramp(f, S.hanja - 14, 12);
   const color = interpolateColors(m, [0, 1], [C.teal, D.ivory]);
   const glowA = Math.round(40 + neon * 160 + spike * 60).toString(16).padStart(2, "0");
+  // 충격파: 매 박 시작에서 두 겹이 퍼져 나감 (모핑 직전까지)
+  const beatIdx = Math.floor((f - S.risk) / BEAT);
+  const beatT = f - (S.risk + beatIdx * BEAT);
+  const shockOn = f < S.entrust - 4;
+  const shock = shockOn ? [beatT, beatT - 5] : [];
+  const shockR = (t: number) => 118 + 130 * Math.min(1, Math.max(0, t) / 14) ** 0.6;
+  const shockW = (t: number) => 2 + 6 * (1 - Math.min(1, Math.max(0, t) / 14));
+  const shockO = (t: number) => (t < 0 ? 0 : Math.max(0, 1 - t / 14) * 0.85);
   const topD = m > 0 ? STAR_TO_TOP(m) : starPath(150, 150, 130 * rO, 52 * rI, 7);
   const botD = m > 0 ? STAR_TO_BOT(m) : starPath(150, 150, 96 * rO, 36 * rI, 5);
   return (
@@ -434,6 +455,9 @@ const MorphStarLogo: React.FC = () => {
       }}
     >
       <svg width={300} height={300} viewBox="0 0 300 300" style={{ overflow: "visible", filter: `drop-shadow(0 0 ${4 + neon * 22 + spike * 10}px ${C.teal}${glowA})` }}>
+        {shock.map((k, i) => (
+          <circle key={i} cx={150} cy={150} r={shockR(k)} fill="none" stroke="#FFFFFF" strokeWidth={shockW(k)} opacity={shockO(k)} />
+        ))}
         <path d={topD} fill={color} />
         <path d={botD} fill={color} />
       </svg>
