@@ -13,6 +13,7 @@ import { SuneungReel, SN_DURATION } from "./blue/SuneungReel";
 import { LeverageReel, LV_DURATION } from "./blue/LeverageReel";
 import { CastSheet } from "./blue/CastSheet";
 import { FableReel, FB_DURATION } from "./blue/FableReel";
+import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
 
 const FPS = 30;
 
@@ -146,6 +147,19 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       durationInFrames={FB_DURATION}
       defaultProps={{ vo: "vo/fable_vo.wav", bgm: "trust/bgm_fable.mp3" } as { vo?: string; bgm?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="BangulChallenge"
+      component={BangulChallenge}
+      fps={BG_FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={BG_DURATION}
+      defaultProps={{ bgm: "trust/bgm_pulse.mp3" } as { bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
