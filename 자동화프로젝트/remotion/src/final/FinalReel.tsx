@@ -227,8 +227,8 @@ const FRAME_B: Pt[] = [[40, 40], [0, 40], [0, 39.5], [39.5, 39.5], [39.5, 0], [4
 const pathOf = (pts: Pt[]) => "M" + pts.map((p) => p[0] + "," + p[1]).join(" L") + " Z";
 
 // 로고 두 조각이 흰 사각 틀의 두 조각으로 실제 모양이 변형됨 (flubber, MIT)
-const MORPH_A = flubber(pathOf(TOP_PTS), pathOf(FRAME_A), { maxSegmentLength: 1.5 });
-const MORPH_B = flubber(pathOf(BOT_PTS), pathOf(FRAME_B), { maxSegmentLength: 1.5 });
+const MORPH_A = flubber(pathOf(TOP_PTS), pathOf(FRAME_A), { maxSegmentLength: 0.35 });
+const MORPH_B = flubber(pathOf(BOT_PTS), pathOf(FRAME_B), { maxSegmentLength: 0.35 });
 
 const Morph: React.FC = () => {
   const f = useCurrentFrame();
@@ -532,6 +532,7 @@ const Sounds: React.FC = () => (
     {/* 맞물림 — 낮은 울림 */}
     <Sfx at={S.promise + 4} src="premium/sub.wav" v={0.5} />
     <Sfx at={S.hanja + 2} src="premium/shimmer.wav" v={0.5} />
+    <Sfx at={S.promise + 8} src="premium/switch.wav" v={0.7} />
     <Sfx at={S.hanja + 17} src="premium/glass.wav" v={0.4} />
     <Sfx at={S.finale} src="premium/swoosh.wav" v={0.5} />
     <Sfx at={S.finale + 2} src="premium/sub.wav" v={0.5} />

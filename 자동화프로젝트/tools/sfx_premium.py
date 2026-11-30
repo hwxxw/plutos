@@ -64,3 +64,18 @@ if __name__ == "__main__":
     for name, fn, peak in [("air", air, 0.45), ("glass", glass, 0.35), ("sub", sub, 0.9), ("shimmer", shimmer, 0.4), ("swoosh", swoosh, 0.5)]:
         write_level(os.path.join(out, f"{name}.wav"), fn(), peak)
     print("ok")
+
+
+def switch():
+    """전등 스위치가 딸깍 켜지는 소리: 날카로운 클릭 + 짧은 몸통 + 아주 작은 잔향"""
+    d = 0.22
+    t = t_(d)
+    click = bandnoise(d, 1500, 7000) * np.exp(-t * 260)
+    body = np.sin(2 * np.pi * (240 - 120 * t) * t) * np.exp(-t * 60) * 0.8
+    ring = np.sin(2 * np.pi * 3100 * t) * np.exp(-t * 90) * 0.12
+    return click * 1.6 + body + ring
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "switch":
+    write_level(os.path.join(sys.argv[1], "switch.wav"), switch(), 0.55)
+    print("switch ok")
