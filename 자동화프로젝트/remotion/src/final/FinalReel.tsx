@@ -166,7 +166,7 @@ export const FinalReel: React.FC = () => {
             boxShadow: `0 0 14px ${lineColor}aa`,
           }}
         />
-        <Logo />
+        <Morph />
         <Home />
         <Tomorrow />
         <Market />
@@ -215,38 +215,74 @@ const Stage: React.FC<{ k: (typeof ORDER)[number]; children: React.ReactNode; st
 );
 
 // ── 오프닝: 딱! 흰 로고 → 1초 뒤 위로 올라가며 작아지고 두 조각이 벌어짐 ──
-const Logo: React.FC = () => {
+type Pt = [number, number];
+// 로고 두 조각 (40단위 좌표, TOP_PIECE/BOTTOM_PIECE와 같은 모양)
+const TOP_PTS: Pt[] = [[13, 0], [40, 0], [40, 25], [27, 25], [27, 13], [0, 13]];
+const BOT_PTS: Pt[] = [[0, 15], [13, 15], [13, 27], [40, 27], [27, 40], [0, 40]];
+// 흰 사각 틀 두 조각 (두께 0.5단위 = 4px @320px), 합치면 정사각 테두리
+const FRAME_A: Pt[] = [[0, 0], [40, 0], [40, 0.5], [0.5, 0.5], [0.5, 40], [0, 40]];
+const FRAME_B: Pt[] = [[40, 40], [0, 40], [0, 39.5], [39.5, 39.5], [39.5, 0], [40, 0]];
+
+// 점을 꼬이지 않게 짝지어 주는 회전·방향 맞춤
+const alignPts = (src: Pt[], dst: Pt[]): Pt[] => {
+  const cands: Pt[][] = [];
+  for (const base of [dst, [...dst].reverse()]) {
+    for (let k = 0; k < base.length; k++) cands.push(base.map((_, i) => base[(i + k) % base.length]));
+  }
+  let best = cands[0];
+  let bestD = Infinity;
+  for (const c of cands) {
+    const d = src.reduce((acc, p, i) => acc + (p[0] - c[i][0]) ** 2 + (p[1] - c[i][1]) ** 2, 0);
+    if (d < bestD) {
+      bestD = d;
+      best = c;
+    }
+  }
+  return best;
+};
+const FA_TO = alignPts(TOP_PTS, FRAME_A);
+const FB_TO = alignPts(BOT_PTS, FRAME_B);
+
+// 로고 조각의 점이 실제로 이동해서 흰 사각 틀이 됨 (분해 없이 변형)
+const Morph: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
-  if (f < SNAP || f > S.home + 20) return null;
+  if (f < SNAP || f > S.home + 26) return null;
   const pop = sp(SNAP, 10, 260, 0.6);
-  const move = sp(S.home, 15, 150);
-  const fade = out(f, S.home + 2, 10);
+  const m = ramp(f, S.home, 24, 0, 1, Easing.bezier(0.65, 0, 0.35, 1));
+  const size = interpolate(m, [0, 1], [210, 320]) * pop;
+  const bottom = interpolate(m, [0, 1], [1065, 980]);
+  const shape = (a: Pt[], b: Pt[]) =>
+    "M" +
+    a
+      .map((p, i) => [p[0] + (b[i][0] - p[0]) * m, p[1] + (b[i][1] - p[1]) * m].map((v) => v.toFixed(3)).join(","))
+      .join(" L") +
+    " Z";
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-      <div
-        style={{
-          transform: `translateY(${move * -140}px) scale(${pop * (1 + move * 0.25)})`,
-          opacity: 1 - fade,
-        }}
-      >
-        <Mark size={420} spread={move * 26} glow={10 + Math.exp(-(f - SNAP) / 8) * 30} />
-      </div>
-    </AbsoluteFill>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 40 40"
+      style={{ position: "absolute", left: 540 - size / 2, top: bottom - size, overflow: "visible", filter: `drop-shadow(0 0 ${14 * (1 - m)}px ${C.teal}88)` }}
+    >
+      <path d={shape(TOP_PTS, FA_TO)} fill={D.ivory} />
+      <path d={shape(BOT_PTS, FB_TO)} fill={D.ivory} />
+    </svg>
   );
 };
 
-// ── 1~2. 집 → 아침: 로고가 커져 사각 틀이 되고, 틀의 위·양옆이 걷히며 안의 네모가 청록 해로 떠오름 ──
+// ── 1~2. 집 → 아침: 로고가 흰 틀로 변형된 뒤, 틀이 걷히며 안의 네모가 청록 해로 떠오름 ──
 // 바닥선은 기준선으로 남아 다음 장면의 수평선이 됨
 const Home: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
-  if (f < S.home - 4 || f > S.tomorrow + 16) return null;
-  const grow = sp(S.home, 12, 150);
+  if (f < S.home + 20 || f > S.tomorrow + 16) return null;
+  const framed = f >= S.home + 24 ? 1 : 0;
   const W = 320;
   const topCut = ramp(f, S.morning - 6, 9);
   const leftCut = ramp(f, S.morning + 2, 9);
   const rightCut = ramp(f, S.morning + 6, 9);
+  const square = sp(S.home + 24, 10, 220);
   const sunT = ramp(f, S.morning + 4, 28, 0, 1, Easing.out(Easing.cubic));
   const burst = sp(S.tomorrow - 2, 18, 220);
   const size = interpolate(sunT, [0, 1], [92, 250]) * (1 - burst * 0.9);
@@ -255,19 +291,12 @@ const Home: React.FC = () => {
   const wall: React.CSSProperties = { position: "absolute", background: D.ivory };
   return (
     <Stage k="home">
-      <div
-        style={{
-          position: "relative",
-          width: W,
-          height: W,
-          opacity: grow,
-          transform: `scale(${0.6 + 0.4 * grow})`,
-          transformOrigin: "50% 100%",
-        }}
-      >
-        <div style={{ ...wall, left: 0, top: 0, width: W, height: 4, transform: `scaleX(${1 - topCut})` }} />
-        <div style={{ ...wall, left: 0, top: 0, width: 4, height: W, transform: `translateY(${-leftCut * W}px)`, opacity: 1 - leftCut }} />
-        <div style={{ ...wall, right: 0, top: 0, width: 4, height: W, transform: `translateY(${-rightCut * W}px)`, opacity: 1 - rightCut }} />
+      <div style={{ position: "relative", width: W, height: W }}>
+        <div style={{ position: "absolute", inset: 0, opacity: framed }}>
+          <div style={{ ...wall, left: 0, top: 0, width: W, height: 4, transform: `scaleX(${1 - topCut})` }} />
+          <div style={{ ...wall, left: 0, top: 0, width: 4, height: W, transform: `translateY(${-leftCut * W}px)`, opacity: 1 - leftCut }} />
+          <div style={{ ...wall, right: 0, top: 0, width: 4, height: W, transform: `translateY(${-rightCut * W}px)`, opacity: 1 - rightCut }} />
+        </div>
         <div
           style={{
             position: "absolute",
@@ -278,7 +307,8 @@ const Home: React.FC = () => {
             borderRadius: radius,
             background: C.navy,
             boxShadow: `0 0 ${30 + 50 * sunT}px ${C.teal}${Math.round(60 * sunT).toString(16).padStart(2, "0")}`,
-            opacity: 1 - burst,
+            opacity: (f >= S.home + 24 ? 1 : 0) * (1 - burst),
+            transform: `scale(${square})`,
           }}
         >
           <div style={{ position: "absolute", inset: 0, borderRadius: radius, background: C.teal, opacity: sunT }} />
