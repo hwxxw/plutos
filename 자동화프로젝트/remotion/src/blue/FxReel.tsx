@@ -66,8 +66,8 @@ const CAM: [number, number, number][] = [
   [T.b8, X.s1 + 80, 1],
   [T.b8 + 16, X.s2, 1],
   [T.b10, X.s2, 1],
-  [T.b10 + 24, X.s2 + 300, 1],
-  [T.b11, X.s2 + 300, 1],
+  [T.b10 + 24, X.s2 + 340, 1],
+  [T.b11, X.s2 + 340, 1],
   [T.b11 + 26, 2520, 0.42],
   [T.b12, 2520, 0.42],
   [T.b12 + 30, X.s3, 1],
@@ -298,10 +298,10 @@ const Factory: React.FC<{ f: number; x: number }> = ({ f, x }) => {
 };
 
 const Equipment: React.FC<{ f: number }> = ({ f }) => {
-  const inK = ramp(f, T.b5 + 4, 34, easeOut);
+  const inK = ramp(f, T.b5 + 14, 30, easeOut);
   const outK = ramp(f, T.b7, 26);
   const x = lerp(2700, 2130, inK) + outK * 760;
-  if (inK <= 0) return null;
+  if (inK <= 0 || outK >= 1) return null;
   const roll = (x - 2700) / 30; // 바퀴 회전(rad)
   const a1 = -32 + Math.sin(f * 0.05) * 8;
   const a2 = 58 + Math.sin(f * 0.07 + 1) * 10;
@@ -309,7 +309,7 @@ const Equipment: React.FC<{ f: number }> = ({ f }) => {
   const j1 = { x: x - 40, y: baseY - 90 };
   const j2 = { x: j1.x + Math.sin((a1 * Math.PI) / 180) * 170, y: j1.y - Math.cos((a1 * Math.PI) / 180) * 170 };
   const j3 = { x: j2.x + Math.sin(((a1 + a2) * Math.PI) / 180) * 140, y: j2.y - Math.cos(((a1 + a2) * Math.PI) / 180) * 140 };
-  const tagS = pop(f, T.b5 + 30);
+  const tagS = pop(f, T.b5 + 38);
   const swing = Math.sin(f * 0.12) * 7 + Math.sin(f * 0.05) * 3;
   return (
     <>
@@ -529,7 +529,7 @@ const Station1: React.FC<{ f: number }> = ({ f }) => {
 // ─────────────────────────────────────────────────────────────
 const FOREIGN = [3010, 3140, 3270];
 const FOREIGN_TO = [3150, 3270, 3390];
-const DISP = 3600;
+const DISP = 3640;
 const Building: React.FC<{ f: number; x: number }> = ({ f, x }) => {
   const drop = (i: number) => ramp(f, T.b9 + 22 + i * 12, 10, easeOut);
   const level = 1 - (drop(0) + drop(1) + drop(2)) / 3;
@@ -1072,8 +1072,8 @@ const Sounds: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm }) => {
       <Sfx at={T.b4 + 60} src="sfx/whoosh.wav" v={0.3} />
       <Sfx at={T.b4 + 100} src="sfx/sparkle.wav" v={0.4} />
       {/* 장비 */}
-      <Sfx at={T.b5 + 4} src="sfx/whoosh-low.wav" v={0.35} />
-      <Sfx at={T.b5 + 30} src="sfx/pop.wav" v={0.4} />
+      <Sfx at={T.b5 + 14} src="sfx/whoosh-low.wav" v={0.35} />
+      <Sfx at={T.b5 + 38} src="sfx/pop.wav" v={0.4} />
       {/* 생각 */}
       <Sfx at={T.b6 + 8} src="sfx/swipe.wav" v={0.35} />
       <Sfx at={T.b6 + 18} src="premium/air.wav" v={0.45} />
