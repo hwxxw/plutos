@@ -9,26 +9,27 @@ import { FLOOR, P, bob, clamp, easeOut, lerp, pop, ramp, sway } from "./theme";
 
 // ─────────────────────────────────────────────────────────────
 // 수능 초소형 카메라 편 — 해설은 3인칭, 물방울들은 말없이 반응만.
+// 장면 길이는 녹음(public/vo/suneung_vo.wav)의 문장 시작 시각에 맞춘 값. 마지막 문장(s17)은 아직 녹음 없음.
 // 주인공(파랑), 다른 수험생(하늘), 부정행위자·공범(남보라), 감독관(회청+명찰), 경찰(남색+모자)
 // ─────────────────────────────────────────────────────────────
 export const SN_BEATS: Beat[] = [
-  { id: "s1", dur: 90, lines: [{ t: "수능 등급컷까지", k: "l" }, { t: "딱 *1점*", k: "h" }, { t: "모자랍니다.", k: "l" }] },
-  { id: "s2", dur: 80, lines: [{ t: "그런데 나보다", k: "l" }, { t: "한 문제 더", k: "h" }, { t: "맞힌 사람이", k: "l" }] },
-  { id: "s3", dur: 94, lines: [{ t: "시험장 밖에서", k: "l" }, { t: "*답을 받아 적었다면요?*", k: "h" }] },
-  { id: "s4", dur: 124, lines: [{ t: "올해 수능장에선", k: "l" }, { t: "수험생들 옷 단추에", k: "l" }, { t: "*스티커까지* 붙였어요.", k: "h" }] },
-  { id: "s5", dur: 80, lines: [{ t: "초소형 카메라를", k: "l" }, { t: "가리기 위해서였죠.", k: "h" }] },
-  { id: "s6", dur: 76, lines: [{ t: "한 수험생은", k: "l" }, { t: "괜한 오해를", k: "h" }, { t: "받을까 봐", k: "l" }] },
-  { id: "s7", dur: 104, lines: [{ t: "입으려던 셔츠를 놔두고", k: "l" }, { t: "*후드티를*", k: "h" }, { t: "골랐대요.", k: "l" }] },
-  { id: "s8", dur: 74, lines: [{ t: "실제로", k: "l" }, { t: "경기 용인의", k: "h" }, { t: "한 시험장에선", k: "l" }] },
-  { id: "s9", dur: 112, lines: [{ t: "카메라와 이어폰을 지닌", k: "l" }, { t: "수험생이", k: "h" }, { t: "*적발됐습니다.*", k: "h" }] },
-  { id: "s10", dur: 136, lines: [{ t: "경찰은 그 장비로 시험 문제를", k: "l" }, { t: "찍거나 전송했는지", k: "h" }, { t: "수사에 나섰어요.", k: "l" }] },
-  { id: "s11", dur: 92, lines: [{ t: "전", k: "l" }, { t: "그 *후드티가*", k: "h" }, { t: "자꾸 생각납니다.", k: "l" }] },
-  { id: "s12", dur: 64, lines: [{ t: "누군가", k: "l" }, { t: "카메라를 가져올까 봐,", k: "h" }] },
-  { id: "s13", dur: 146, lines: [{ t: "정직하게 시험 보러 가는 학생이", k: "l" }, { t: "자기 셔츠 단추부터", k: "h" }, { t: "걱정한 거잖아요.", k: "l" }] },
-  { id: "s14", dur: 70, lines: [{ t: "여러분이", k: "l" }, { t: "그날 수험생이었다면,", k: "h" }] },
-  { id: "s15", dur: 108, lines: [{ t: "단추에 스티커를 붙이고 나서", k: "l" }, { t: "*안심이 됐을까요?*", k: "h" }] },
-  { id: "s16", dur: 66, lines: [{ t: "댓글로", k: "h" }, { t: "생각을 들려주세요.", k: "l" }] },
-  { id: "s17", dur: 136, lines: [{ t: "이런 사회 이슈를", k: "l" }, { t: "같이 들여다보고 싶다면", k: "l" }, { t: "*팔로우해* 주세요.", k: "h" }] },
+  { id: "s1", dur: 94, speak: 0.86, lines: [{ t: "수능 등급컷까지", k: "l" }, { t: "딱 *1점*", k: "h" }, { t: "모자랍니다.", k: "l" }] },
+  { id: "s2", dur: 68, speak: 0.9, lines: [{ t: "그런데 나보다", k: "l" }, { t: "한 문제 더", k: "h" }, { t: "맞힌 사람이", k: "l" }] },
+  { id: "s3", dur: 78, speak: 0.92, lines: [{ t: "시험장 밖에서", k: "l" }, { t: "*답을 받아 적었다면요?*", k: "h" }] },
+  { id: "s4", dur: 145, speak: 0.86, lines: [{ t: "올해 수능장에선", k: "l" }, { t: "수험생들 옷 단추에", k: "l" }, { t: "*스티커까지* 붙였어요.", k: "h" }] },
+  { id: "s5", dur: 86, speak: 0.75, lines: [{ t: "초소형 카메라를", k: "l" }, { t: "가리기 위해서였죠.", k: "h" }] },
+  { id: "s6", dur: 64, speak: 0.92, lines: [{ t: "한 수험생은", k: "l" }, { t: "괜한 오해를", k: "h" }, { t: "받을까 봐", k: "l" }] },
+  { id: "s7", dur: 108, speak: 0.8, lines: [{ t: "입으려던 셔츠를 놔두고", k: "l" }, { t: "*후드티를*", k: "h" }, { t: "골랐대요.", k: "l" }] },
+  { id: "s8", dur: 77, speak: 0.88, lines: [{ t: "실제로", k: "l" }, { t: "경기 용인의", k: "h" }, { t: "한 시험장에선", k: "l" }] },
+  { id: "s9", dur: 113, speak: 0.76, lines: [{ t: "카메라와 이어폰을 지닌", k: "l" }, { t: "수험생이", k: "h" }, { t: "*적발됐습니다.*", k: "h" }] },
+  { id: "s10", dur: 145, speak: 0.8, lines: [{ t: "경찰은 그 장비로 시험 문제를", k: "l" }, { t: "찍거나 전송했는지", k: "h" }, { t: "수사에 나섰어요.", k: "l" }] },
+  { id: "s11", dur: 82, speak: 0.75, lines: [{ t: "전", k: "l" }, { t: "그 *후드티가*", k: "h" }, { t: "자꾸 생각납니다.", k: "l" }] },
+  { id: "s12", dur: 63, speak: 0.85, lines: [{ t: "누군가", k: "l" }, { t: "카메라를 가져올까 봐,", k: "h" }] },
+  { id: "s13", dur: 147, speak: 0.85, lines: [{ t: "정직하게 시험 보러 가는 학생이", k: "l" }, { t: "자기 셔츠 단추부터", k: "h" }, { t: "걱정한 거잖아요.", k: "l" }] },
+  { id: "s14", dur: 73, speak: 0.88, lines: [{ t: "여러분이", k: "l" }, { t: "그날 수험생이었다면,", k: "h" }] },
+  { id: "s15", dur: 108, speak: 0.84, lines: [{ t: "단추에 스티커를 붙이고 나서", k: "l" }, { t: "*안심이 됐을까요?*", k: "h" }] },
+  { id: "s16", dur: 55, speak: 0.8, lines: [{ t: "댓글로", k: "h" }, { t: "생각을 들려주세요.", k: "l" }] },
+  { id: "s17", dur: 132, speak: 0.6, lines: [{ t: "이런 사회 이슈를", k: "l" }, { t: "같이 들여다보고 싶다면", k: "l" }, { t: "*팔로우해* 주세요.", k: "h" }] },
 ];
 const STARTS: Record<string, number> = {};
 {
@@ -195,17 +196,17 @@ const Station0: React.FC<{ f: number }> = ({ f }) => {
   const t1 = pop(f, 4, 30, 12, 150);
   const t2 = pop(f, T.s2 + 4, 30, 12, 150);
   const fill1 = 0.08 + ramp(f, 12, 46, Easing.bezier(0.3, 0, 0.2, 1)) * (400 - 22 - 26 + 4) / 480;
-  const fill2 = 0.08 + ramp(f, T.s2 + 22, 40, Easing.bezier(0.3, 0, 0.2, 1)) * (400 + 30 - 26 + 4) / 480;
+  const fill2 = 0.08 + ramp(f, T.s2 + 14, 24, Easing.bezier(0.3, 0, 0.2, 1)) * (400 + 30 - 26 + 4) / 480;
   const lineK = ramp(f, 8, 22, easeOut);
   const minus = pop(f, 60, 30, 9, 220);
-  const plus = pop(f, T.s2 + 62, 30, 9, 220);
+  const plus = pop(f, T.s2 + 38, 30, 9, 220);
 
   const heroL = sumHops(f, [[T.s3 + 50, 40, 14]]);
   const rivalIn = fly(f, T.s2 + 10, 20, [1150, FLOOR], [880, FLOOR], 140);
-  const rivalL = f < T.s2 + 30 ? { lift: FLOOR - rivalIn.y, squash: 0 } : sumHops(f, [[T.s2 + 62, 36, 14]]);
+  const rivalL = f < T.s2 + 30 ? { lift: FLOOR - rivalIn.y, squash: 0 } : sumHops(f, [[T.s2 + 38, 36, 14]]);
   const rivalMotion = (fr: number) => {
     const j = fly(fr, T.s2 + 10, 20, [1150, FLOOR], [880, FLOOR], 140);
-    return fr < T.s2 + 30 ? { x: j.x, y: j.y } : { x: 880, y: FLOOR - sumHops(fr, [[T.s2 + 62, 36, 14]]).lift };
+    return fr < T.s2 + 30 ? { x: j.x, y: j.y } : { x: 880, y: FLOOR - sumHops(fr, [[T.s2 + 38, 36, 14]]).lift };
   };
   const heroMotion = (fr: number) => ({ x: 190, y: FLOOR - sumHops(fr, [[T.s3 + 50, 40, 14]]).lift });
 
@@ -310,12 +311,12 @@ const Station0: React.FC<{ f: number }> = ({ f }) => {
           motion={rivalMotion}
           lift={rivalL.lift}
           squash={rivalL.squash}
-          happy={between(f, T.s2 + 60, T.s3 + 20) ? 1 : 0}
+          happy={between(f, T.s2 + 36, T.s3 + 20) ? 1 : 0}
           look={f >= T.s3 + 20 ? { x: 0.9, y: -0.6 } : { x: -0.8, y: -0.3 }}
           earbud={earS}
           armUp={f >= T.s3 + 28 ? 1 : 0}
           emote={f < T.s3 ? "note" : undefined}
-          emoteT={f - (T.s2 + 64)}
+          emoteT={f - (T.s2 + 40)}
         />
       ) : null}
     </>
@@ -467,11 +468,11 @@ const Mirror: React.FC<{ x: number; f: number; s?: number; children?: React.Reac
 const Station2: React.FC<{ f: number }> = ({ f }) => {
   const hx = X.s2 - 150;
   const mx = X.s2 + 210;
-  const puff = (f - (T.s7 + 16)) / 22;
-  const outfit: "shirt" | "hoodie" = f < T.s7 + 26 ? "shirt" : "hoodie";
-  const relief = sumHops(f, [[T.s7 + 44, 50, 16]]);
-  const motion = (fr: number) => ({ x: hx, y: FLOOR - sumHops(fr, [[T.s7 + 44, 50, 16]]).lift });
-  const look = f < T.s6 + 20 ? { x: 1, y: -0.2 } : f < T.s7 ? { x: 0.2, y: 1 } : f < T.s7 + 40 ? { x: 0, y: -0.4 } : { x: 1, y: -0.3 };
+  const puff = (f - (T.s7 + 30)) / 22;
+  const outfit: "shirt" | "hoodie" = f < T.s7 + 40 ? "shirt" : "hoodie";
+  const relief = sumHops(f, [[T.s7 + 58, 50, 16]]);
+  const motion = (fr: number) => ({ x: hx, y: FLOOR - sumHops(fr, [[T.s7 + 58, 50, 16]]).lift });
+  const look = f < T.s6 + 20 ? { x: 1, y: -0.2 } : f < T.s7 ? { x: 0.2, y: 1 } : f < T.s7 + 54 ? { x: 0, y: -0.4 } : { x: 1, y: -0.3 };
   const think = (
     <g>
       {/* 의심하는 눈 + 돋보기 */}
@@ -492,8 +493,8 @@ const Station2: React.FC<{ f: number }> = ({ f }) => {
     outfit,
     lift: relief.lift,
     squash: relief.squash,
-    happy: between(f, T.s7 + 40, T.s7 + 80) ? 1 : 0,
-    nod: fadeWin(f, T.s7 + 62, T.s8 + 4, 6),
+    happy: between(f, T.s7 + 54, T.s7 + 94) ? 1 : 0,
+    nod: fadeWin(f, T.s7 + 76, T.s8 + 4, 6),
   };
   return (
     <>
@@ -510,10 +511,10 @@ const Station2: React.FC<{ f: number }> = ({ f }) => {
         {...pose}
         tilt={fadeWin(f, T.s6 + 20, T.s7 + 10, 8) * -7}
         emote={f < T.s7 ? "sweat" : "spark"}
-        emoteT={f < T.s7 ? f - (T.s6 + 26) : f - (T.s7 + 42)}
+        emoteT={f < T.s7 ? f - (T.s6 + 26) : f - (T.s7 + 56)}
         think={think}
         thinkT={f - (T.s6 + 24)}
-        thinkOut={ramp(f, T.s7 + 8, 8)}
+        thinkOut={ramp(f, T.s7 + 20, 8)}
         outfitPuff={puff}
       />
     </>
@@ -531,13 +532,13 @@ const Station3: React.FC<{ f: number }> = ({ f }) => {
   const cx = X.s3b + 120; // 부정행위 수험생
   const procX = lerp(X.s3b - 330, X.s3b - 180, ramp(f, T.s9 + 6, 30));
   const beamK = ramp(f, T.s9 + 22, 16);
-  const caught = T.s9 + 46;
+  const caught = T.s9 + 64;
   const policeX = lerp(X.s3b + 760, X.s3b + 420, ramp(f, T.s10 + 4, 36, easeOut));
   const policeWalk = between(f, T.s10 + 4, T.s10 + 40);
   const policeMotion = (fr: number) => ({ x: lerp(X.s3b + 760, X.s3b + 420, ramp(fr, T.s10 + 4, 36, easeOut)), y: FLOOR });
   const evid = fly(f, T.s10 + 44, 22, [cx + 4, FLOOR - 120], [X.s3b + 300, FLOOR - 330], 120);
-  const q1 = pop(f, T.s10 + 74);
-  const q2 = pop(f, T.s10 + 88);
+  const q1 = pop(f, T.s10 + 58);
+  const q2 = pop(f, T.s10 + 74);
   const cheatHop = sumHops(f, [[caught, 46, 12]]);
   return (
     <>
@@ -871,7 +872,7 @@ const Sfx: React.FC<{ at: number; src: string; v?: number }> = ({ at, src, v = 1
 
 const Sounds: React.FC<{ vo?: string; bgm?: string; bgmLp?: string }> = ({ vo, bgm, bgmLp }) => {
   const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-  const base = vo ? 0.16 : 0.42;
+  const base = vo ? 0.22 : 0.42;
   const quietA = T.s11 - 6;
   const quietB = T.s14 - 4;
   return (
@@ -896,7 +897,7 @@ const Sounds: React.FC<{ vo?: string; bgm?: string; bgmLp?: string }> = ({ vo, b
       <Sfx at={66} src="sfx/pop.wav" v={0.35} />
       <Sfx at={T.s2 + 10} src="sfx/swipe.wav" v={0.35} />
       <Sfx at={T.s2 + 30} src="trust/thud.wav" v={0.4} />
-      <Sfx at={T.s2 + 62} src="sfx/ding.wav" v={0.35} />
+      <Sfx at={T.s2 + 38} src="sfx/ding.wav" v={0.35} />
       <Sfx at={T.s3} src="premium/air.wav" v={0.45} />
       <Sfx at={T.s3 + 12} src="sfx/pop.wav" v={0.35} />
       <Sfx at={T.s3 + 24} src="sfx/glitch.wav" v={0.3} />
@@ -913,21 +914,21 @@ const Sounds: React.FC<{ vo?: string; bgm?: string; bgmLp?: string }> = ({ vo, b
       {/* 장면 2 */}
       <Sfx at={T.s6} src="premium/swoosh.wav" v={0.4} />
       <Sfx at={T.s6 + 24} src="premium/air.wav" v={0.4} />
-      <Sfx at={T.s7 + 16} src="premium/shimmer.wav" v={0.45} />
-      <Sfx at={T.s7 + 18} src="sfx/whoosh.wav" v={0.3} />
-      <Sfx at={T.s7 + 42} src="sfx/sparkle.wav" v={0.35} />
+      <Sfx at={T.s7 + 30} src="premium/shimmer.wav" v={0.45} />
+      <Sfx at={T.s7 + 32} src="sfx/whoosh.wav" v={0.3} />
+      <Sfx at={T.s7 + 56} src="sfx/sparkle.wav" v={0.35} />
       {/* 장면 3 */}
       <Sfx at={T.s8} src="premium/swoosh.wav" v={0.45} />
       <Sfx at={T.s8 + 18} src="trust/thud.wav" v={0.55} />
       <Sfx at={T.s9} src="sfx/whoosh-low.wav" v={0.35} />
       <Sfx at={T.s9 + 22} src="premium/switch.wav" v={0.5} />
       <Sfx at={T.s9 + 30} src="trust/shutter.wav" v={0.45} />
-      <Sfx at={T.s9 + 46} src="sfx/impact.wav" v={0.55} />
-      <Sfx at={T.s9 + 50} src="trust/thud.wav" v={0.6} />
+      <Sfx at={T.s9 + 64} src="sfx/impact.wav" v={0.55} />
+      <Sfx at={T.s9 + 68} src="trust/thud.wav" v={0.6} />
       <Sfx at={T.s10 + 4} src="sfx/whoosh-low.wav" v={0.3} />
       <Sfx at={T.s10 + 44} src="sfx/swipe.wav" v={0.35} />
+      <Sfx at={T.s10 + 58} src="sfx/pop.wav" v={0.4} />
       <Sfx at={T.s10 + 74} src="sfx/pop.wav" v={0.4} />
-      <Sfx at={T.s10 + 88} src="sfx/pop.wav" v={0.4} />
       {/* 장면 4: 조용히 */}
       <Sfx at={T.s11} src="trust/roomtone.wav" v={0.35} />
       <Sfx at={T.s12 + 2} src="premium/sub.wav" v={0.55} />
@@ -989,7 +990,7 @@ export const SuneungReel: React.FC<{ vo?: string; bgm?: string; bgmLp?: string }
       <ButtonInset f={f} />
       <Notes f={f} floorY={floorY} />
       {SN_BEATS.map((b) => (
-        <Kinetic key={b.id} beat={b} start={STARTS[b.id]} />
+        <Kinetic key={b.id} beat={b} start={STARTS[b.id]} speak={b.speak ?? 0.72} />
       ))}
       <PaperGrain />
       <Sounds vo={vo} bgm={bgm} bgmLp={bgmLp} />

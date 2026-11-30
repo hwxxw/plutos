@@ -5,7 +5,7 @@ import { P, bob, clamp, easeOut, ramp } from "./theme";
 
 // 줄 종류: l = 가볍게(기울인 Medium), h = 굵게(Black). *단어* 는 캐릭터 파랑 강조.
 export type KLine = { t: string; k: "l" | "h"; indent?: number };
-export type Beat = { id: string; dur: number; lines: KLine[] };
+export type Beat = { id: string; dur: number; lines: KLine[]; speak?: number }; // speak: 말하는 구간 비율(녹음 기준)
 
 const MAX_W = 900;
 const L_SIZE = 62;

@@ -105,7 +105,7 @@ export const RemotionRoot: React.FC = () => {
       width={1080}
       height={1920}
       durationInFrames={SN_DURATION}
-      defaultProps={{ bgm: "trust/bgm_suneung.mp3", bgmLp: "trust/bgm_suneung_lp.mp3" } as { vo?: string; bgm?: string; bgmLp?: string }}
+      defaultProps={{ vo: "vo/suneung_vo.wav", bgm: "trust/bgm_suneung.mp3", bgmLp: "trust/bgm_suneung_lp.mp3" } as { vo?: string; bgm?: string; bgmLp?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
