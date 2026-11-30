@@ -9,8 +9,10 @@ B=https://www.no-copyright-music.com/wp-content/uploads/2021/09
 TRACK=${1:-This-Is-My-Time-No-Copyright-Music.com-01-This-Is-My-Time}
 START=${2:-97.21}   # 곡에서 쓸 시작 지점(초) — 힘 있는 구간부터 바로 시작
 NAME=${3:-bgm}      # 출력 파일 이름 (public/trust/<NAME>.mp3)
+DUR=${4:-60}        # 자를 길이(초)
 curl -sSL -o "$OUT/bgm_full.mp3" "$B/$TRACK.mp3"
-ffmpeg -loglevel error -y -ss "$START" -t 60 -i "$OUT/bgm_full.mp3" -af "afade=t=in:d=0.02" -b:a 192k "$OUT/$NAME.mp3"
+ffmpeg -loglevel error -y -ss "$START" -t "$DUR" -i "$OUT/bgm_full.mp3" -af "afade=t=in:d=0.02" -b:a 192k "$OUT/$NAME.mp3"
 rm -f "$OUT/bgm_full.mp3"
 echo "ok: $OUT/$NAME.mp3 ($TRACK from ${START}s)"
 # 사용 예: tools/fetch-bgm.sh UpbeatInspiration 33.0267 bgm_pulse   (DaishinPulse 용, 120.06BPM 드롭 지점)
+# 스페이스X 편: tools/fetch-bgm.sh On-The-Edge-No-Copyright-Music.com-01-On-The-Edge 6 bgm_spacex 122

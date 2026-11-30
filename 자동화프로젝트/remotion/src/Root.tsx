@@ -12,6 +12,7 @@ import { FxReel, FX_DURATION } from "./blue/FxReel";
 import { SuneungReel, SN_DURATION } from "./blue/SuneungReel";
 import { LeverageReel, LV_DURATION } from "./blue/LeverageReel";
 import { CastSheet } from "./blue/CastSheet";
+import { SpaceXReel, SX_DURATION } from "./blue/SpaceXReel";
 import { FableReel, FB_DURATION } from "./blue/FableReel";
 import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
 
@@ -160,6 +161,19 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       durationInFrames={BG_DURATION}
       defaultProps={{ bgm: "trust/bgm_pulse.mp3", model: "bangul/bangul_round.glb" } as { bgm?: string; model?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueSpaceX"
+      component={SpaceXReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={SX_DURATION}
+      defaultProps={{ vo: "vo/spacex_vo.wav", bgm: "trust/bgm_spacex.mp3" } as { vo?: string; bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
