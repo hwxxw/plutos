@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { noise2D } from "@remotion/noise";
+import { interpolate as flubber } from "flubber";
 import { FONT_FAMILY } from "../fonts";
 import { C, STRIPES } from "../daishin/brand";
 import { BOTTOM_PIECE, TOP_PIECE, Wordmark } from "../daishin/Logo";
@@ -225,7 +226,10 @@ const FRAME_B: Pt[] = [[40, 40], [0, 40], [0, 39.5], [39.5, 39.5], [39.5, 0], [4
 
 const pathOf = (pts: Pt[]) => "M" + pts.map((p) => p[0] + "," + p[1]).join(" L") + " Z";
 
-// 로고 조각의 점이 실제로 이동해서 흰 사각 틀이 됨 (분해 없이 변형)
+// 로고 두 조각이 흰 사각 틀의 두 조각으로 실제 모양이 변형됨 (flubber, MIT)
+const MORPH_A = flubber(pathOf(TOP_PTS), pathOf(FRAME_A), { maxSegmentLength: 1.5 });
+const MORPH_B = flubber(pathOf(BOT_PTS), pathOf(FRAME_B), { maxSegmentLength: 1.5 });
+
 const Morph: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
@@ -234,9 +238,6 @@ const Morph: React.FC = () => {
   const m = ramp(f, S.home, 24, 0, 1, Easing.bezier(0.65, 0, 0.35, 1));
   const size = interpolate(m, [0, 1], [210, 320]) * pop;
   const bottom = interpolate(m, [0, 1], [1065, 980]);
-  // 로고는 커지며 흐려지고, 같은 크기의 흰 사각 틀이 겹쳐서 또렷해짐 (조각끼리 가로지르지 않음)
-  const logoO = 1 - ramp(f, S.home + 4, 16);
-  const frameO = ramp(f, S.home + 8, 16);
   return (
     <svg
       width={size}
@@ -244,14 +245,8 @@ const Morph: React.FC = () => {
       viewBox="0 0 40 40"
       style={{ position: "absolute", left: 540 - size / 2, top: bottom - size, overflow: "visible", filter: `drop-shadow(0 0 ${14 * (1 - m)}px ${C.teal}88)` }}
     >
-      <g opacity={logoO}>
-        <path d={pathOf(TOP_PTS)} fill={D.ivory} />
-        <path d={pathOf(BOT_PTS)} fill={D.ivory} />
-      </g>
-      <g opacity={frameO}>
-        <path d={pathOf(FRAME_A)} fill={D.ivory} />
-        <path d={pathOf(FRAME_B)} fill={D.ivory} />
-      </g>
+      <path d={MORPH_A(m)} fill={D.ivory} />
+      <path d={MORPH_B(m)} fill={D.ivory} />
     </svg>
   );
 };
@@ -303,7 +298,7 @@ const Home: React.FC = () => {
   );
 };
 
-// ── 3. 내일: 원이 터지며 45° 대표색 띠 6개가 순서대로 솟음 ──
+// ── 3. 내일: 같은 중심에서 반원 호 5개가 차례로 그려져 펼쳐짐 (막대 아님) ──
 const Tomorrow: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
@@ -311,27 +306,26 @@ const Tomorrow: React.FC = () => {
   const leave = sp(S.market - 3, 18, 220);
   return (
     <Stage k="tomorrow">
-      <div style={{ position: "relative", width: 640, height: 560 }}>
-        {STRIPES.map((c, i) => {
-          const p = sp(S.tomorrow + 2 + i * 3, 12, 170);
+      <svg width={640} height={420} viewBox="0 0 640 420" style={{ overflow: "visible", opacity: 1 - leave }}>
+        {[0, 1, 2, 3, 4].map((i) => {
+          const r = 90 + i * 45;
+          const p = sp(S.tomorrow + 2 + i * 5, 14, 170);
           return (
-            <div
+            <path
               key={i}
-              style={{
-                position: "absolute",
-                left: -60 + i * 82,
-                bottom: 0,
-                width: 34,
-                height: 420 + i * 22,
-                background: `linear-gradient(0deg, ${c}22, ${c})`,
-                transformOrigin: "50% 100%",
-                transform: `rotate(45deg) scaleY(${p * (1 - leave)})`,
-                boxShadow: `0 0 20px ${c}55`,
-              }}
+              d={`M${320 - r},420 A${r},${r} 0 0 1 ${320 + r},420`}
+              fill="none"
+              stroke={STRIPES[i + 1]}
+              strokeWidth={6}
+              strokeLinecap="round"
+              pathLength={1}
+              strokeDasharray="1 1"
+              strokeDashoffset={1 - p}
+              style={{ filter: `drop-shadow(0 0 8px ${STRIPES[i + 1]})` }}
             />
           );
         })}
-      </div>
+      </svg>
     </Stage>
   );
 };
@@ -344,7 +338,7 @@ const Market: React.FC = () => {
   const draw = sp(S.market + 1, 16, 220);
   const pts = Array.from({ length: 9 }).map((_, i) => {
     const x = 40 + i * 70;
-    const y = 300 - (noise2D("mk", i * 0.7, f / 9) * 140 + 40);
+    const y = 300 - (noise2D("mk", i * 0.5, f / 45) * 110 + 40);
     return `${x},${y}`;
   });
   const leave = sp(S.growth - 2, 18, 220);
@@ -393,38 +387,45 @@ const Growth: React.FC = () => {
   );
 };
 
-// ── 6. 위험: 두 사각형이 반대로 돌며 들어와 균형 ──
+// ── 6. 위험: 뾰족한 별 두 개가 뾰족하게 뻗어 나옴 ──
 const Risk: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
   if (!live(f, S.risk, S.entrust)) return null;
-  const a = sp(S.risk + 2, 12, 150);
-  const b = sp(S.risk + 8, 12, 150);
+  const g1 = sp(S.risk + 2, 10, 160);
+  const g2 = sp(S.risk + 12, 10, 160);
   const leave = sp(S.entrust - 3, 18, 220);
+  const star = (rOut: number, rIn: number, n: number) =>
+    Array.from({ length: n * 2 })
+      .map((_, i) => {
+        const a = -Math.PI / 2 + (i * Math.PI) / n;
+        const r = i % 2 ? rIn : rOut;
+        return `${200 + r * Math.cos(a)},${200 + r * Math.sin(a)}`;
+      })
+      .join(" ");
   return (
-    <Stage k="risk" style={{ alignItems: "center" }}>
-      <div style={{ position: "relative", width: 420, height: 420, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 - leave})` }}>
-        <div style={{ position: "absolute", width: 300, height: 300, border: `4px solid ${C.green}`, transform: `rotate(${a * 45 - 90}deg) scale(${a})` }} />
-        <div style={{ position: "absolute", width: 300, height: 300, border: `4px solid #6FB7E3`, transform: `rotate(${-b * 45 + 90}deg) scale(${b * 0.82})` }} />
-        <div style={{ position: "absolute", width: 18, height: 18, borderRadius: 9, background: D.ivory, transform: `scale(${b})` }} />
-      </div>
+    <Stage k="risk">
+      <svg width={400} height={400} viewBox="0 0 400 400" style={{ overflow: "visible", opacity: 1 - leave }}>
+        <polygon points={star(200 * g1, 60 * g1, 7)} fill="none" stroke={C.green} strokeWidth={4} strokeLinejoin="miter" />
+        <polygon points={star(140 * g2, 34 * g2, 5)} fill={C.navy} fillOpacity={0.35} stroke="#6FB7E3" strokeWidth={3} strokeLinejoin="miter" />
+      </svg>
     </Stage>
   );
 };
 
-// ── 7~8. 맡김 → 책임: 로고 두 조각이 양옆에서 다가와(7) 맞물림(8) ──
+// ── 7~8. 맡김 → 책임: 장면이 끝날 때 로고 두 조각이 맞물려 닫힘 ──
 const Entrust: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
   if (!live(f, S.entrust, S.hanja)) return null;
-  const come = sp(S.entrust + 2, 13, 140);
-  const lock = sp(S.promise + 4, 10, 200);
+  const close = ramp(f, S.entrust + 2, S.promise - 2 - (S.entrust + 2), 0, 1, Easing.bezier(0.45, 0, 0.25, 1));
+  const gap = 380 * (1 - close);
+  const locked = close >= 0.999;
   const leave = sp(S.hanja - 2, 18, 220);
-  const gap = interpolate(come, [0, 1], [380, 90]) * (1 - lock);
   return (
-    <div style={{ position: "absolute", left: 0, width: 1080, top: interpolate(sp(S.promise - 4, 15, 170), [0, 1], [L.entrust.lineY, L.promise.lineY]) - 560, height: 560, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ transform: `scale(${1 - leave * 0.6})`, opacity: 1 - leave }}>
-        <Mark size={440} topX={-gap / 4.4} botX={gap / 4.4} top={lock > 0.6 ? D.ivory : C.teal} bot={D.ivory} glow={lock * 18 + Math.max(0, 1 - Math.abs(f - S.promise - 8) / 10) * 30} />
+    <div style={{ position: "absolute", left: 0, width: 1080, top: L.entrust.lineY - 560, height: 560, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div style={{ transform: `scale(${1 - leave * 0.6})`, opacity: 1 - leave, marginBottom: 0 }}>
+        <Mark size={440} topX={-gap / 4.4} botX={gap / 4.4} top={locked ? D.ivory : C.teal} bot={D.ivory} glow={locked ? 18 : 0} />
       </div>
     </div>
   );
