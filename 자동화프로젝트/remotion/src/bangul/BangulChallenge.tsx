@@ -302,9 +302,10 @@ const Hud: React.FC = () => {
   );
 };
 
-export const BangulChallenge: React.FC<{ bgm?: string }> = ({ bgm = "trust/bgm_pulse.mp3" }) => {
+// model: 동글동글하게 다듬은 3D 방울이(3d/tools/roundify.py 로 생성). 원본은 "bangul/bangul.glb".
+export const BangulChallenge: React.FC<{ bgm?: string; model?: string }> = ({ bgm = "trust/bgm_pulse.mp3", model = "bangul/bangul_round.glb" }) => {
   const { width, height } = useVideoConfig();
-  const gltf = useGltf(staticFile("bangul/bangul.glb"));
+  const gltf = useGltf(staticFile(model));
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 60% at 50% 42%, #F7F4EF 0%, ${P.paper} 55%, #DDD7CD 100%)` }}>

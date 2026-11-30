@@ -159,7 +159,7 @@ export const RemotionRoot: React.FC = () => {
       width={1080}
       height={1920}
       durationInFrames={BG_DURATION}
-      defaultProps={{ bgm: "trust/bgm_pulse.mp3" } as { bgm?: string }}
+      defaultProps={{ bgm: "trust/bgm_pulse.mp3", model: "bangul/bangul_round.glb" } as { bgm?: string; model?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
