@@ -9,6 +9,7 @@ import { TrustReel, TRUST_DURATION, serifLoaded } from "./trust/TrustReel";
 import { PulseReel, PULSE_DURATION } from "./pulse/PulseReel";
 import { FinalReel, FINAL_DURATION } from "./final/FinalReel";
 import { FxReel, FX_DURATION } from "./blue/FxReel";
+import { SuneungReel, SN_DURATION } from "./blue/SuneungReel";
 
 const FPS = 30;
 
@@ -91,6 +92,19 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       durationInFrames={FX_DURATION}
       defaultProps={{ bgm: "trust/bgm_pulse.mp3" } as { vo?: string; bgm?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueSuneung"
+      component={SuneungReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={SN_DURATION}
+      defaultProps={{ bgm: "trust/bgm_suneung.mp3", bgmLp: "trust/bgm_suneung_lp.mp3" } as { vo?: string; bgm?: string; bgmLp?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};

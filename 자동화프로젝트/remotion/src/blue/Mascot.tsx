@@ -26,6 +26,8 @@ export const CAST = {
   blue: { body: "#0860F4", pupil: "#0860F4", emote: "#0860F4" },
   sky: { body: "#62A4FF", pupil: "#1446BE", emote: "#3B7DF6" },
   indigo: { body: "#243496", pupil: "#243496", emote: "#243496" },
+  steel: { body: "#5E78C4", pupil: "#243496", emote: "#3E5BAA" },
+  navy: { body: "#18225E", pupil: "#18225E", emote: "#18225E" },
 } as const;
 export type CastColor = keyof typeof CAST;
 
@@ -59,7 +61,60 @@ export type MascotPose = {
   thinkOut?: number; // 0..1 풍선 사라짐
   // 프레임별 위치(바닥 기준 y 에서 점프 높이를 뺀 값). 주면 물방울 꼭지가 움직임 방향에 따라 휘고 출렁인다.
   motion?: (fr: number) => { x: number; y: number };
+  // ── 의상·소품: 옷과 물건은 물방울이 직접 입고 지닌다 ──
+  outfit?: "hoodie" | "shirt";
+  stickers?: number; // 셔츠 단추 3개 중 스티커 붙은 개수(소수면 붙는 중)
+  camBtn?: number; // 0..1 가운데 단추가 초소형 카메라로 드러남
+  earbud?: boolean; // 왼쪽 이어폰(불빛 깜빡)
+  cap?: boolean; // 경찰 모자
+  lanyard?: boolean; // 감독관 목걸이 명찰
+  outfitPuff?: number; // 옷 갈아입을 때 연기 (0..1 진행)
 };
+
+// 셔츠 단추 위치(캔버스 좌표)
+const BTN = [
+  { x: 527, y: 878 },
+  { x: 527, y: 948 },
+  { x: 527, y: 1012 },
+];
+
+const ShirtDetail: React.FC<{ stickers: number; camBtn: number; f: number }> = ({ stickers, camBtn, f }) => (
+  <g>
+    {/* 깃 */}
+    <path d="M527,846 L430,812 L470,905 Z" fill={P.white} stroke="#C9D6F2" strokeWidth={6} strokeLinejoin="round" />
+    <path d="M527,846 L624,812 L584,905 Z" fill={P.white} stroke="#C9D6F2" strokeWidth={6} strokeLinejoin="round" />
+    <line x1={527} y1={850} x2={527} y2={1048} stroke="#D5E0F6" strokeWidth={8} />
+    {BTN.map((b, i) => {
+      const st = clamp(stickers - i);
+      const isCam = i === 1 && camBtn > 0;
+      return (
+        <g key={i}>
+          {isCam ? (
+            <g transform={`translate(${b.x} ${b.y})`}>
+              <circle r={22 + camBtn * 8} fill={P.ink} />
+              <circle r={(14 + camBtn * 6) * (0.75 + 0.25 * Math.sin(f * 0.4))} fill="#1E2D6B" stroke={P.b400} strokeWidth={3} />
+              <circle cx={-6} cy={-7} r={5} fill={P.white} opacity={0.9} />
+              {camBtn > 0.6 ? <circle cx={20} cy={-20} r={5} fill={Math.floor(f / 6) % 2 ? P.b300 : P.b600} /> : null}
+            </g>
+          ) : (
+            <g>
+              <circle cx={b.x} cy={b.y} r={16} fill={P.b300} />
+              <circle cx={b.x - 5} cy={b.y} r={3} fill={P.b600} />
+              <circle cx={b.x + 5} cy={b.y} r={3} fill={P.b600} />
+            </g>
+          )}
+          {st > 0 ? (
+            <g transform={`translate(${b.x} ${b.y}) rotate(${-12 + i * 9}) scale(${st < 1 ? 1.5 - 0.5 * st : 1})`} opacity={Math.min(1, st * 2)}>
+              <circle r={34} fill={P.b600} />
+              <circle r={34} fill="none" stroke={P.white} strokeWidth={4} strokeDasharray="6 6" opacity={0.7} />
+              <circle r={10} fill={P.white} opacity={0.35} transform="translate(-10 -10)" />
+            </g>
+          ) : null}
+        </g>
+      );
+    })}
+  </g>
+);
 
 // ── 물방울 꼭지(머리 위 뾰족한 끝) ──
 // 캔버스 위쪽 TAIL_CUT px 을 가는 띠로 나눠 위로 갈수록 더 크게 옆으로 밀어 '휘어짐'을 만든다.
@@ -201,6 +256,13 @@ export const Mascot: React.FC<MascotPose> = ({
   thinkT = -1,
   thinkOut = 0,
   motion,
+  outfit,
+  stickers = 0,
+  camBtn = 0,
+  earbud = false,
+  cap = false,
+  lanyard = false,
+  outfitPuff = -1,
 }) => {
   const f = useCurrentFrame();
   const s = h / BODY_H;
@@ -245,6 +307,12 @@ export const Mascot: React.FC<MascotPose> = ({
       style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...extra }}
     />
   );
+  const sliceLayer = (name: string, extra?: React.CSSProperties) =>
+    name === "body" ? (
+      layer("body", extra)
+    ) : (
+      <Img src={staticFile(`character/rig/${name}.png`)} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...extra }} />
+    );
   const rotAt = (p: { x: number; y: number }, deg: number, ty = 0): React.CSSProperties => ({
     transformOrigin: `${p.x}px ${p.y}px`,
     transform: `translateY(${-ty}px) rotate(${deg}deg)`,
@@ -287,20 +355,53 @@ export const Mascot: React.FC<MascotPose> = ({
       >
         {layer("legL", rotAt(PIV.legL, -walk * Math.sin(walkPh) * 5, legLlift))}
         {layer("legR", rotAt(PIV.legR, walk * Math.sin(walkPh) * 5, legRlift))}
-        {layer("armL", rotAt(PIV.armL, armLrot))}
-        {layer("armR", rotAt(PIV.armR, armRrot))}
+        {outfit === "hoodie" ? (
+          <>
+            <Img src={staticFile("character/rig/outfit/hoodie_armL.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...rotAt(PIV.armL, armLrot) }} />
+            <Img src={staticFile("character/rig/outfit/hoodie_armR.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...rotAt(PIV.armR, armRrot) }} />
+          </>
+        ) : (
+          <>
+            {layer("armL", rotAt(PIV.armL, armLrot))}
+            {layer("armR", rotAt(PIV.armR, armRrot))}
+          </>
+        )}
         {layer("joints")}
-        {layer("body", { clipPath: `inset(${TAIL_CUT - 4}px 0px 0px 0px)` })}
-        {Array.from({ length: TAIL_SLICES }).map((_, i) => {
-          const sh = TAIL_CUT / TAIL_SLICES;
-          const top = i * sh;
-          const dx = tail * tailWeight(top + sh / 2);
-          return (
-            <div key={i} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, transform: `translateX(${dx}px)` }}>
-              {layer("body", { clipPath: `inset(${Math.max(0, top - 4)}px 0px ${CH - (top + sh + 4)}px 0px)` })}
-            </div>
-          );
-        })}
+        {outfit === "hoodie" ? <Img src={staticFile("character/rig/outfit/hoodie_joints.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH }} /> : null}
+        {(outfit === "hoodie" ? ["body", "outfit/hoodie"] : ["body"]).map((nm) => (
+          <React.Fragment key={nm}>
+            {sliceLayer(nm, { clipPath: `inset(${TAIL_CUT - 4}px 0px 0px 0px)` })}
+            {Array.from({ length: TAIL_SLICES }).map((_, i) => {
+              const sh = TAIL_CUT / TAIL_SLICES;
+              const top = i * sh;
+              const dx = tail * tailWeight(top + sh / 2);
+              return (
+                <div key={i} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, transform: `translateX(${dx}px)` }}>
+                  {sliceLayer(nm, { clipPath: `inset(${Math.max(0, top - 4)}px 0px ${CH - (top + sh + 4)}px 0px)` })}
+                </div>
+              );
+            })}
+          </React.Fragment>
+        ))}
+        {outfit === "shirt" ? (
+          <>
+            <Img src={staticFile("character/rig/outfit/shirt.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH }} />
+            <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+              <ShirtDetail stickers={stickers} camBtn={camBtn} f={f} />
+            </svg>
+          </>
+        ) : null}
+        {lanyard ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <path d="M330,790 L500,905 M724,760 L554,905" stroke={P.b800} strokeWidth={14} strokeLinecap="round" />
+            <g transform={`rotate(${Math.sin(f * 0.11 + seed) * 4} 527 905)`}>
+              <rect x={462} y={905} width={130} height={150} rx={14} fill={P.white} />
+              <rect x={462} y={905} width={130} height={36} rx={10} fill={P.b600} />
+              <circle cx={527} cy={985} r={24} fill={P.b200} />
+              <rect x={487} y={1020} width={80} height={10} rx={5} fill={P.b300} />
+            </g>
+          </svg>
+        ) : null}
         <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
           {EYES.map((e, i) => {
             if (happy > 0.5) {
@@ -329,11 +430,45 @@ export const Mascot: React.FC<MascotPose> = ({
             );
           })}
         </svg>
+        {earbud ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <g transform="translate(150 600) rotate(-18)">
+              <rect x={-34} y={-46} width={62} height={84} rx={30} fill={P.white} stroke={P.b900} strokeWidth={6} />
+              <rect x={-12} y={30} width={22} height={56} rx={11} fill={P.white} stroke={P.b900} strokeWidth={6} />
+              <circle cx={-4} cy={-8} r={9} fill={Math.floor(f / 5) % 2 ? P.b300 : P.b600} />
+            </g>
+          </svg>
+        ) : null}
+        {cap ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <g transform={`translate(${480 + tail * tailWeight(230)} 240) rotate(-33) scale(1.3)`}>
+              <path d="M-150,40 Q-140,-90 0,-110 Q150,-90 160,40 Z" fill={P.b600} />
+              <path d="M-150,40 Q-140,-90 0,-110 Q150,-90 160,40 Z" fill="none" stroke={P.white} strokeWidth={8} opacity={0.5} />
+              <rect x={-165} y={22} width={335} height={40} rx={12} fill={P.white} />
+              {Array.from({ length: 8 }).map((_, i) => (
+                <rect key={i} x={-160 + i * 42} y={i % 2 ? 42 : 24} width={21} height={18} fill={P.b700} />
+              ))}
+              <path d="M-170,58 Q0,120 175,58 L175,74 Q0,140 -170,74 Z" fill={P.b900} />
+              <path d="M0,-62 L12,-30 L46,-30 L19,-10 L29,22 L0,3 L-29,22 L-19,-10 L-46,-30 L-12,-30 Z" fill={P.cream} />
+            </g>
+          </svg>
+        ) : null}
         {layer("smile", {
           transformOrigin: "530px 730px",
           transform: `scale(${(1 + bob(f, seed, 0.025, 60)) * (1 - wide * 0.35)}, ${(1 + bob(f, seed, 0.025, 60)) * (1 + wide * 0.6)})`,
         })}
       </div>
+      {outfitPuff >= 0 && outfitPuff < 1 ? (
+        <svg width={1} height={1} style={{ position: "absolute", left: 0, top: -h * 0.45, overflow: "visible" }}>
+          {Array.from({ length: 9 }).map((_, i) => {
+            const a = (i / 9) * Math.PI * 2 + 0.3;
+            const r = h * (0.18 + outfitPuff * 0.38);
+            const k = Math.sin(outfitPuff * Math.PI);
+            return <circle key={i} cx={Math.cos(a) * r} cy={Math.sin(a) * r * 0.9} r={h * 0.2 * k + 4} fill={P.white} opacity={0.95 * k} />;
+          })}
+          <circle r={h * 0.42 * Math.sin(Math.min(1, outfitPuff * 1.6) * Math.PI)} fill={P.white} opacity={0.9} />
+        </svg>
+      ) : null}
       {/* 머리 위 반응 기호 (말 대신) */}
       {emote && emoteT >= 0 ? (
         <svg width={1} height={1} style={{ position: "absolute", left: headX, top: headY + bob(f, seed + 2, 4, 40), overflow: "visible" }}>

@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { FLOOR, H, P, W } from "./theme";
 
 // 캔버스 종이 배경 + 바닥 띠. camX 로 뒤 벽 줄무늬가 느리게 따라온다(시차).
-export const Backdrop: React.FC<{ camX: number; zoom: number }> = ({ camX, zoom }) => {
+export const Backdrop: React.FC<{ camX: number; zoom: number; floorY?: number; dim?: number }> = ({ camX, zoom, floorY = FLOOR, dim = 0 }) => {
   const f = useCurrentFrame();
   const par = camX * 0.18 * zoom;
   const stripe = 180 * Math.max(0.6, zoom);
@@ -19,19 +19,22 @@ export const Backdrop: React.FC<{ camX: number; zoom: number }> = ({ camX, zoom 
         style={{
           backgroundImage: `repeating-linear-gradient(90deg, transparent 0px, transparent ${stripe - 3}px, rgba(12,27,76,0.035) ${stripe - 3}px, rgba(12,27,76,0.035) ${stripe}px)`,
           backgroundPosition: `${-par + Math.sin(f / 120) * 2}px 0px`,
-          height: FLOOR,
+          height: floorY,
         }}
       />
       <div
         style={{
           position: "absolute",
           left: 0,
-          top: FLOOR,
+          top: floorY,
           width: W,
-          height: H - FLOOR,
+          height: Math.max(0, H - floorY),
           background: `linear-gradient(180deg, ${P.floorHi} 0px, ${P.floor} 26px, ${P.floor} 100%)`,
         }}
       />
+      {dim > 0 ? (
+        <AbsoluteFill style={{ background: `radial-gradient(ellipse 70% 50% at 50% 55%, rgba(12,27,76,${0.05 * dim}) 0%, rgba(12,27,76,${0.32 * dim}) 100%)` }} />
+      ) : null}
     </AbsoluteFill>
   );
 };
