@@ -13,6 +13,20 @@ whoosh, whoosh-low, pop, click, ding, riser, impact, glitch, swipe, sparkle, bas
 - TextReel 은 `"sfx": true` 로 장면 전환 whoosh + CTA pop 자동 배치.
 - 타이밍 공식: 전환 시작보다 tf/2 프레임 앞에서 whoosh, 텍스트 등장(스프링 시작) 프레임에 pop/click, 숫자 강조에 ding/sparkle, 클라이맥스 직전 riser → impact.
 
+## 배경음악: 사용자 지정 출처 (항상 여기서 먼저 찾는다)
+1. **Pixabay 음악** — https://pixabay.com/ko/music/search/상업용%20배경%20음악/
+   - Pixabay Content License: 상업 이용 무료, 출처 표기 불필요, 음원 파일 자체 판매·재배포 금지.
+   - 사이트가 Cloudflare 봇 차단("Just a moment...")이라 **자동으로 검색·다운로드할 수 없다. 차단을 우회하지 않는다.**
+     → 분위기·길이·박자 조건을 정리해 사용자에게 곡을 골라 mp3 를 올려 달라고 하거나, Mixkit 으로 진행한다.
+     올려 준 mp3 는 ffmpeg 로 잘라 `remotion/public/trust/bgm_<이름>.mp3` 로 두고 `tools/bgm_sources.md` 에 출처를 적는다.
+2. **Mixkit 무료 음악** — https://mixkit.co/free-stock-music/ (자동 검색·다운로드 가능)
+   - Mixkit Stock Music Free License: 상업 이용 무료, 출처 표기 불필요(여러 출처 보도 기준), 음원 단독 재배포 금지.
+   - `python3 tools/mixkit.py moods` → `list tension` / `search action` → `analyze <id>…`(템포·박자감·음량) → `get <id> <시작초> <길이초> <이름>`
+   - `get` 은 `remotion/public/trust/bgm_<이름>.mp3` 로 저장하고 `tools/bgm_sources.md` 에 출처를 자동 기록한다.
+- 사용자 취향: **평온한 곡 금지.** 긴박감·리듬감 있는 곡(박자감 0.7 이상 권장). 해설이 많은 정보 릴스는 음악 0.2 내외로 깔기.
+- 이 환경 네트워크 허용 목록에 pixabay.com, cdn.pixabay.com, mixkit.co, assets.mixkit.co 가 추가돼 있다.
+- 예전에 쓰던 no-copyright-music.com(Liborio Conti)은 위 두 곳에 맞는 곡이 없을 때만 쓴다.
+
 ## 2순위: 외부 무료 음원 (라이선스 등급별)
 | 출처 | 라이선스 | 상업 사용 | 출처표기 |
 | --- | --- | --- | --- |
