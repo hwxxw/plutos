@@ -223,25 +223,7 @@ const BOT_PTS: Pt[] = [[0, 15], [13, 15], [13, 27], [40, 27], [27, 40], [0, 40]]
 const FRAME_A: Pt[] = [[0, 0], [40, 0], [40, 0.5], [0.5, 0.5], [0.5, 40], [0, 40]];
 const FRAME_B: Pt[] = [[40, 40], [0, 40], [0, 39.5], [39.5, 39.5], [39.5, 0], [40, 0]];
 
-// 점을 꼬이지 않게 짝지어 주는 회전·방향 맞춤
-const alignPts = (src: Pt[], dst: Pt[]): Pt[] => {
-  const cands: Pt[][] = [];
-  for (const base of [dst, [...dst].reverse()]) {
-    for (let k = 0; k < base.length; k++) cands.push(base.map((_, i) => base[(i + k) % base.length]));
-  }
-  let best = cands[0];
-  let bestD = Infinity;
-  for (const c of cands) {
-    const d = src.reduce((acc, p, i) => acc + (p[0] - c[i][0]) ** 2 + (p[1] - c[i][1]) ** 2, 0);
-    if (d < bestD) {
-      bestD = d;
-      best = c;
-    }
-  }
-  return best;
-};
-const FA_TO = alignPts(TOP_PTS, FRAME_A);
-const FB_TO = alignPts(BOT_PTS, FRAME_B);
+const pathOf = (pts: Pt[]) => "M" + pts.map((p) => p[0] + "," + p[1]).join(" L") + " Z";
 
 // 로고 조각의 점이 실제로 이동해서 흰 사각 틀이 됨 (분해 없이 변형)
 const Morph: React.FC = () => {
@@ -252,12 +234,9 @@ const Morph: React.FC = () => {
   const m = ramp(f, S.home, 24, 0, 1, Easing.bezier(0.65, 0, 0.35, 1));
   const size = interpolate(m, [0, 1], [210, 320]) * pop;
   const bottom = interpolate(m, [0, 1], [1065, 980]);
-  const shape = (a: Pt[], b: Pt[]) =>
-    "M" +
-    a
-      .map((p, i) => [p[0] + (b[i][0] - p[0]) * m, p[1] + (b[i][1] - p[1]) * m].map((v) => v.toFixed(3)).join(","))
-      .join(" L") +
-    " Z";
+  // 로고는 커지며 흐려지고, 같은 크기의 흰 사각 틀이 겹쳐서 또렷해짐 (조각끼리 가로지르지 않음)
+  const logoO = 1 - ramp(f, S.home + 4, 16);
+  const frameO = ramp(f, S.home + 8, 16);
   return (
     <svg
       width={size}
@@ -265,8 +244,14 @@ const Morph: React.FC = () => {
       viewBox="0 0 40 40"
       style={{ position: "absolute", left: 540 - size / 2, top: bottom - size, overflow: "visible", filter: `drop-shadow(0 0 ${14 * (1 - m)}px ${C.teal}88)` }}
     >
-      <path d={shape(TOP_PTS, FA_TO)} fill={D.ivory} />
-      <path d={shape(BOT_PTS, FB_TO)} fill={D.ivory} />
+      <g opacity={logoO}>
+        <path d={pathOf(TOP_PTS)} fill={D.ivory} />
+        <path d={pathOf(BOT_PTS)} fill={D.ivory} />
+      </g>
+      <g opacity={frameO}>
+        <path d={pathOf(FRAME_A)} fill={D.ivory} />
+        <path d={pathOf(FRAME_B)} fill={D.ivory} />
+      </g>
     </svg>
   );
 };
