@@ -32,7 +32,7 @@ const S = {
 type Align = "left" | "center" | "right";
 const L: Record<string, { lineY: number; cx: number; w: number; textTop: number; align: Align; size?: number }> = {
   home: { lineY: 980, cx: 540, w: 520, textTop: 1050, align: "left" },
-  morning: { lineY: 1270, cx: 540, w: 760, textTop: 430, align: "center" },
+  morning: { lineY: 980, cx: 540, w: 760, textTop: 1050, align: "left" },
   tomorrow: { lineY: 930, cx: 430, w: 560, textTop: 1010, align: "right" },
   market: { lineY: 1000, cx: 540, w: 820, textTop: 1080, align: "center", size: 84 },
   growth: { lineY: 1260, cx: 650, w: 560, textTop: 420, align: "left" },
@@ -51,19 +51,22 @@ const useSp = () => {
   // damping 낮을수록 통통 — 진중함을 위해 12~16
   return (at: number, damping = 14, stiffness = 170, mass = 0.8) => spring({ frame: f - at, fps, config: { damping, stiffness, mass } });
 };
+const ramp = (f: number, a: number, d: number, from = 0, to = 1, e = Easing.bezier(0.4, 0, 0.2, 1)) => interpolate(f, [a, a + d], [from, to], { ...cl, easing: e });
 const out = (f: number, at: number, d = 10) => interpolate(f, [at, at + d], [0, 1], { ...cl, easing: Easing.bezier(0.6, 0, 0.8, 0.4) });
 const live = (f: number, s: number, e: number) => f >= s - 1 && f < e + 14;
 
 // ─── 글자: 단어마다 아래에서 튀어오르고, 끝날 때 위로 빠짐 ───
-const Words: React.FC<{ k: (typeof ORDER)[number]; text: string; start: number; end: number; accent?: string[]; color?: string; accentColor?: string }> = ({
-  k: key,
-  text,
-  start,
-  end,
-  accent = [],
-  color = D.ivory,
-  accentColor = C.teal,
-}) => {
+const Words: React.FC<{
+  k: (typeof ORDER)[number];
+  text: string;
+  start: number;
+  end: number;
+  accent?: string[];
+  color?: string;
+  accentColor?: string;
+  enter?: "rise" | "fade";
+  exit?: "rise" | "fade";
+}> = ({ k: key, text, start, end, accent = [], color = D.ivory, accentColor = C.teal, enter = "rise", exit = "rise" }) => {
   const lay = L[key];
   const size = lay.size ?? 68;
   const justify = lay.align === "left" ? "flex-start" : lay.align === "right" ? "flex-end" : "center";
@@ -89,7 +92,8 @@ const Words: React.FC<{ k: (typeof ORDER)[number]; text: string; start: number; 
                     fontWeight: isAcc ? 800 : 600,
                     letterSpacing: "-0.02em",
                     color: isAcc ? accentColor : color,
-                    transform: `translateY(${(1 - pin) * 110 - pout * 110}%) rotate(${(1 - pin) * 6}deg)`,
+                    transform: `translateY(${(enter === "fade" ? 0 : (1 - pin) * 110) - (exit === "fade" ? 0 : pout * 110)}%) rotate(${enter === "fade" ? 0 : (1 - pin) * 6}deg)`,
+                    opacity: (enter === "fade" ? pin : 1) * (exit === "fade" ? 1 - pout : 1),
                     textShadow: isAcc ? `0 0 24px ${accentColor}55` : undefined,
                   }}
                 >
@@ -164,7 +168,6 @@ export const FinalReel: React.FC = () => {
         />
         <Logo />
         <Home />
-        <Morning />
         <Tomorrow />
         <Market />
         <Growth />
@@ -173,8 +176,8 @@ export const FinalReel: React.FC = () => {
         <Hanja />
         <Finale />
 
-        <Words k="home" start={S.home} end={S.morning} text="처음 내 집을 마련하는 날," accent={["집을"]} />
-        <Words k="morning" start={S.morning} end={S.tomorrow} text="은퇴 후 여유롭게 맞는 아침." accent={["아침."]} />
+        <Words k="home" start={S.home} end={S.morning} text="처음 내 집을 마련하는 날," accent={["집을"]} exit="fade" />
+        <Words k="morning" start={S.morning} end={S.tomorrow} text="은퇴 후 여유롭게 맞는 아침." accent={["아침."]} enter="fade" />
         <Words k="tomorrow" start={S.tomorrow} end={S.market} text={"오늘의 투자에는\n저마다 그리는 내일이 있습니다."} accent={["내일이"]} accentColor={C.green} />
         <Words k="market" start={S.market} end={S.growth} text="시장은 매일 달라집니다." accent={["달라집니다."]} accentColor={C.blue} />
         <Words k="growth" start={S.growth} end={S.risk} text={"대신자산운용은 기업이\n오래 성장할 힘을 살피고,"} accent={["성장할"]} />
@@ -218,12 +221,12 @@ const Logo: React.FC = () => {
   if (f < SNAP || f > S.home + 20) return null;
   const pop = sp(SNAP, 10, 260, 0.6);
   const move = sp(S.home, 15, 150);
-  const fade = out(f, S.home + 6, 12);
+  const fade = out(f, S.home + 2, 10);
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
       <div
         style={{
-          transform: `translateY(${move * -260}px) scale(${pop * (1 - move * 0.55)}) rotate(${move * -45}deg)`,
+          transform: `translateY(${move * -140}px) scale(${pop * (1 + move * 0.25)})`,
           opacity: 1 - fade,
         }}
       >
@@ -233,54 +236,54 @@ const Logo: React.FC = () => {
   );
 };
 
-// ── 1. 집: 기준선에서 정사각형이 솟아오르고 작은 창이 톡 ──
+// ── 1~2. 집 → 아침: 로고가 커져 사각 틀이 되고, 틀의 위·양옆이 걷히며 안의 네모가 청록 해로 떠오름 ──
+// 바닥선은 기준선으로 남아 다음 장면의 수평선이 됨
 const Home: React.FC = () => {
   const f = useCurrentFrame();
   const sp = useSp();
-  if (!live(f, S.home, S.morning)) return null;
-  const rise = sp(S.home + 8, 12, 160);
-  const win = sp(S.home + 26, 10, 220);
-  const squash = sp(S.morning - 2, 16, 200); // 다음 장면으로 눌려 들어감
+  if (f < S.home - 4 || f > S.tomorrow + 16) return null;
+  const grow = sp(S.home, 12, 150);
+  const W = 320;
+  const topCut = ramp(f, S.morning - 6, 9);
+  const leftCut = ramp(f, S.morning + 2, 9);
+  const rightCut = ramp(f, S.morning + 6, 9);
+  const sunT = ramp(f, S.morning + 4, 28, 0, 1, Easing.out(Easing.cubic));
+  const burst = sp(S.tomorrow - 2, 18, 220);
+  const size = interpolate(sunT, [0, 1], [92, 250]) * (1 - burst * 0.9);
+  const radius = interpolate(sunT, [0, 1], [0, 125]);
+  const lift = interpolate(sunT, [0, 1], [0, -36]);
+  const wall: React.CSSProperties = { position: "absolute", background: D.ivory };
   return (
     <Stage k="home">
       <div
         style={{
-          width: 320,
-          height: 320,
-          border: `4px solid ${D.ivory}`,
+          position: "relative",
+          width: W,
+          height: W,
+          opacity: grow,
+          transform: `scale(${0.6 + 0.4 * grow})`,
           transformOrigin: "50% 100%",
-          transform: `scaleY(${rise * (1 - squash)})`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
         }}
       >
-        <div style={{ width: 92, height: 92, background: C.navy, transform: `scale(${win})`, boxShadow: `0 0 30px ${C.navy}` }} />
+        <div style={{ ...wall, left: 0, top: 0, width: W, height: 4, transform: `scaleX(${1 - topCut})` }} />
+        <div style={{ ...wall, left: 0, top: 0, width: 4, height: W, transform: `translateY(${-leftCut * W}px)`, opacity: 1 - leftCut }} />
+        <div style={{ ...wall, right: 0, top: 0, width: 4, height: W, transform: `translateY(${-rightCut * W}px)`, opacity: 1 - rightCut }} />
+        <div
+          style={{
+            position: "absolute",
+            left: W / 2 - size / 2,
+            top: W / 2 - size / 2 + lift,
+            width: size,
+            height: size,
+            borderRadius: radius,
+            background: C.navy,
+            boxShadow: `0 0 ${30 + 50 * sunT}px ${C.teal}${Math.round(60 * sunT).toString(16).padStart(2, "0")}`,
+            opacity: 1 - burst,
+          }}
+        >
+          <div style={{ position: "absolute", inset: 0, borderRadius: radius, background: C.teal, opacity: sunT }} />
+        </div>
       </div>
-    </Stage>
-  );
-};
-
-// ── 2. 아침: 기준선 아래에서 원이 통 하고 떠오름 ──
-const Morning: React.FC = () => {
-  const f = useCurrentFrame();
-  const sp = useSp();
-  if (!live(f, S.morning, S.tomorrow)) return null;
-  const up = sp(S.morning + 4, 11, 150);
-  const burst = sp(S.tomorrow - 2, 18, 220);
-  return (
-    <Stage k="morning" style={{ overflow: "hidden" }}>
-      <div
-        style={{
-          width: 300,
-          height: 300,
-          borderRadius: "50%",
-          background: `radial-gradient(circle at 40% 35%, ${C.teal}, ${C.navy})`,
-          boxShadow: `0 0 80px ${C.teal}66`,
-          transform: `translateY(${(1 - up) * 320 - 90}px) scale(${1 - burst * 0.9})`,
-          opacity: 1 - burst,
-        }}
-      />
     </Stage>
   );
 };
