@@ -177,14 +177,14 @@ export const FinalReel: React.FC = () => {
         <Hanja />
         <Finale />
 
-        <Words k="home" start={S.home} end={S.morning} text="처음 내 집을 마련하는 날," accent={["집을"]} exit="fade" />
-        <Words k="morning" start={S.morning} end={S.tomorrow} text="은퇴 후 여유롭게 맞는 아침." accent={["아침."]} enter="fade" />
-        <Words k="tomorrow" start={S.tomorrow} end={S.market} text={"오늘의 투자에는\n저마다 그리는 내일이 있습니다."} accent={["내일이"]} accentColor={C.green} />
-        <Words k="market" start={S.market} end={S.growth} text="시장은 매일 달라집니다." accent={["달라집니다."]} accentColor={C.blue} />
-        <Words k="growth" start={S.growth} end={S.risk} text={"대신자산운용은 기업이\n오래 성장할 힘을 살피고,"} accent={["성장할"]} />
-        <Words k="risk" start={S.risk} end={S.entrust} text={"그 과정에서 마주할\n위험까지 함께 봅니다."} accent={["위험까지"]} accentColor="#6FB7E3" />
-        <Words k="entrust" start={S.entrust} end={S.promise} text={"맡겨주신 자산에는\n한 사람의 미래가 담겨 있기에,"} accent={["미래가"]} />
-        <Words k="promise" start={S.promise} end={S.hanja} text={"정직하게 판단하고\n책임 있게 운용하겠습니다."} accent={["정직하게", "책임"]} accentColor={C.green} />
+        <Words k="home" start={S.home + 22} end={S.morning} text="처음 내 집을 마련하는 날," accent={["집을"]} exit="fade" />
+        <Words k="morning" start={S.morning + 8} end={S.tomorrow} text="은퇴 후 여유롭게 맞는 아침." accent={["아침."]} enter="fade" />
+        <Words k="tomorrow" start={S.tomorrow + 8} end={S.market} text={"오늘의 투자에는\n저마다 그리는 내일이 있습니다."} accent={["내일이"]} accentColor={C.green} />
+        <Words k="market" start={S.market + 8} end={S.growth} text="시장은 매일 달라집니다." accent={["달라집니다."]} accentColor={C.blue} />
+        <Words k="growth" start={S.growth + 8} end={S.risk} text={"대신자산운용은 기업이\n오래 성장할 힘을 살피고,"} accent={["성장할"]} />
+        <Words k="risk" start={S.risk + 8} end={S.entrust} text={"그 과정에서 마주할\n위험까지 함께 봅니다."} accent={["위험까지"]} accentColor="#6FB7E3" />
+        <Words k="entrust" start={S.entrust + 8} end={S.promise} text={"맡겨주신 자산에는\n한 사람의 미래가 담겨 있기에,"} accent={["미래가"]} />
+        <Words k="promise" start={S.promise + 8} end={S.hanja} text={"정직하게 판단하고\n책임 있게 운용하겠습니다."} accent={["정직하게", "책임"]} accentColor={C.green} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(90% 70% at 50% 50%, transparent 55%, #000000cc 100%)", pointerEvents: "none" }} />
       <Grain f={f} />
@@ -361,7 +361,7 @@ const Growth: React.FC = () => {
   const sp = useSp();
   if (!live(f, S.growth, S.risk)) return null;
   const hs = [0.3, 0.45, 0.58, 0.72, 0.86, 1];
-  const drop = sp(S.risk - 3, 18, 220);
+  const drop = ramp(f, S.risk - 14, 10);
   return (
     <Stage k="growth">
       <div style={{ display: "flex", alignItems: "flex-end", gap: 30, height: 480 }}>
@@ -394,7 +394,7 @@ const Risk: React.FC = () => {
   if (!live(f, S.risk, S.entrust)) return null;
   const g1 = sp(S.risk + 2, 10, 160);
   const g2 = sp(S.risk + 12, 10, 160);
-  const leave = sp(S.entrust - 3, 18, 220);
+  const leave = ramp(f, S.entrust - 14, 12);
   const star = (rOut: number, rIn: number, n: number) =>
     Array.from({ length: n * 2 })
       .map((_, i) => {
@@ -416,16 +416,18 @@ const Risk: React.FC = () => {
 // ── 7~8. 맡김 → 책임: 장면이 끝날 때 로고 두 조각이 맞물려 닫힘 ──
 const Entrust: React.FC = () => {
   const f = useCurrentFrame();
-  const sp = useSp();
   if (!live(f, S.entrust, S.hanja)) return null;
   const close = ramp(f, S.entrust + 2, S.promise - 2 - (S.entrust + 2), 0, 1, Easing.bezier(0.45, 0, 0.25, 1));
+  // 위(미래가 문구 430~640)와 아래(맡겨주신 문구 1030~) 사이 빈 공간에 고정: 로고 bottom 980
+  const bottom = 980;
+  const k = 300 / 440;
   const gap = 380 * (1 - close);
   const locked = close >= 0.999;
-  const leave = sp(S.hanja - 2, 18, 220);
+  const leave = ramp(f, S.hanja - 14, 12);
   return (
-    <div style={{ position: "absolute", left: 0, width: 1080, top: L.entrust.lineY - 560, height: 560, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+    <div style={{ position: "absolute", left: 0, width: 1080, top: bottom - 560, height: 560, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div style={{ transform: `scale(${1 - leave * 0.6})`, opacity: 1 - leave, marginBottom: 0 }}>
-        <Mark size={440} topX={-gap / 4.4} botX={gap / 4.4} top={locked ? D.ivory : C.teal} bot={D.ivory} glow={locked ? 18 : 0} />
+        <Mark size={300} topX={(-gap / 4.4) * k} botX={(gap / 4.4) * k} top={locked ? D.ivory : C.teal} bot={D.ivory} glow={locked ? 18 : 0} />
       </div>
     </div>
   );
