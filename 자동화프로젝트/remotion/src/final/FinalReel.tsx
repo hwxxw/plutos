@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, interpolate, interpolateColors, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { noise2D } from "@remotion/noise";
 import { interpolate as flubber } from "flubber";
 import { FONT_FAMILY } from "../fonts";
@@ -172,8 +172,7 @@ export const FinalReel: React.FC = () => {
         <Tomorrow />
         <Market />
         <Growth />
-        <Risk />
-        <Entrust />
+        <MorphStarLogo />
         <Hanja />
         <Finale />
 
@@ -387,48 +386,38 @@ const Growth: React.FC = () => {
   );
 };
 
-// ── 6. 위험: 뾰족한 별 두 개가 뾰족하게 뻗어 나옴 ──
-const Risk: React.FC = () => {
-  const f = useCurrentFrame();
-  const sp = useSp();
-  if (!live(f, S.risk, S.entrust)) return null;
-  const g1 = sp(S.risk + 2, 10, 160);
-  const g2 = sp(S.risk + 12, 10, 160);
-  const leave = ramp(f, S.entrust - 14, 12);
-  const star = (rOut: number, rIn: number, n: number) =>
-    Array.from({ length: n * 2 })
-      .map((_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI) / n;
-        const r = i % 2 ? rIn : rOut;
-        return `${200 + r * Math.cos(a)},${200 + r * Math.sin(a)}`;
-      })
-      .join(" ");
-  return (
-    <Stage k="risk">
-      <svg width={400} height={400} viewBox="0 0 400 400" style={{ overflow: "visible", opacity: 1 - leave }}>
-        <polygon points={star(200 * g1, 60 * g1, 7)} fill="none" stroke={C.green} strokeWidth={4} strokeLinejoin="miter" />
-        <polygon points={star(140 * g2, 34 * g2, 5)} fill={C.navy} fillOpacity={0.35} stroke="#6FB7E3" strokeWidth={3} strokeLinejoin="miter" />
-      </svg>
-    </Stage>
-  );
+// ── 6~8. 뾰족한 별 → 대신 로고: 위험 장면의 별이 '미래가' 장면 동안 로고 두 조각으로 변형 (flubber)
+// 정직하게 장면에서 네온 빛이 서서히 켜짐 ──
+const starPath = (cx: number, cy: number, rO: number, rI: number, n: number) => {
+  let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / n;
+    const r = i % 2 ? rI : rO;
+    d += (i ? " L" : "M") + (cx + r * Math.cos(a)).toFixed(2) + "," + (cy + r * Math.sin(a)).toFixed(2);
+  }
+  return d + " Z";
 };
+// 40단위 로고 점 → 300px 상자(중심 150,150, 1단위 6px)
+const toBox = (pts: Pt[]): Pt[] => pts.map(([u, v]) => [150 + (u - 20) * 6, 150 + (v - 20) * 6]);
+const STAR_TO_TOP = flubber(starPath(150, 150, 130, 52, 7), pathOf(toBox(TOP_PTS)), { maxSegmentLength: 2.5 });
+const STAR_TO_BOT = flubber(starPath(150, 150, 96, 36, 5), pathOf(toBox(BOT_PTS)), { maxSegmentLength: 2.5 });
 
-// ── 7~8. 맡김 → 책임: 장면이 끝날 때 로고 두 조각이 맞물려 닫힘 ──
-const Entrust: React.FC = () => {
+const MorphStarLogo: React.FC = () => {
   const f = useCurrentFrame();
-  if (!live(f, S.entrust, S.hanja)) return null;
-  const close = ramp(f, S.entrust + 2, S.promise - 2 - (S.entrust + 2), 0, 1, Easing.bezier(0.45, 0, 0.25, 1));
-  // 위(미래가 문구 430~640)와 아래(맡겨주신 문구 1030~) 사이 빈 공간에 고정: 로고 bottom 980
-  const bottom = 980;
-  const k = 300 / 440;
-  const gap = 380 * (1 - close);
-  const locked = close >= 0.999;
+  if (f < S.risk + 2 || f > S.hanja - 2) return null;
+  const appear = ramp(f, S.risk + 2, 24);
+  const m = ramp(f, S.entrust - 4, S.promise - 2 - (S.entrust - 4), 0, 1, Easing.bezier(0.45, 0, 0.2, 1));
+  // 네온: 정직하게 장면에서 서서히 켜짐 (급격한 전환 없음)
+  const neon = ramp(f, S.promise - 2, 40, 0, 1, Easing.bezier(0.3, 0, 0.2, 1));
   const leave = ramp(f, S.hanja - 14, 12);
+  const color = interpolateColors(m, [0, 1], [C.teal, D.ivory]);
+  const glowA = Math.round(40 + neon * 160).toString(16).padStart(2, "0");
   return (
-    <div style={{ position: "absolute", left: 0, width: 1080, top: bottom - 560, height: 560, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div style={{ transform: `scale(${1 - leave * 0.6})`, opacity: 1 - leave, marginBottom: 0 }}>
-        <Mark size={300} topX={(-gap / 4.4) * k} botX={(gap / 4.4) * k} top={locked ? D.ivory : C.teal} bot={D.ivory} glow={locked ? 18 : 0} />
-      </div>
+    <div style={{ position: "absolute", left: 390, top: 680, width: 300, height: 300, opacity: appear * (1 - leave) }}>
+      <svg width={300} height={300} viewBox="0 0 300 300" style={{ overflow: "visible", filter: `drop-shadow(0 0 ${4 + neon * 22}px ${C.teal}${glowA})` }}>
+        <path d={STAR_TO_TOP(m)} fill={color} />
+        <path d={STAR_TO_BOT(m)} fill={color} />
+      </svg>
     </div>
   );
 };
