@@ -15,25 +15,25 @@ import { P, bob, clamp, lerp, pop, ramp, sway, wig } from "./theme";
 type Raw = { id: string; at: number; end: number; lines: Beat["lines"] };
 const RAW: Raw[] = [
   { id: "n0", at: 0, end: 0, lines: [] },
-  { id: "n1", at: 0.45, end: 2.1, lines: [{ t: "잠깐,", k: "l" }, { t: "*아래* 좀 보실래요?", k: "h" }] },
-  { id: "n2", at: 2.85, end: 4.77, lines: [{ t: "저기 파란 물방울", k: "l" }, { t: "*하나* 보이세요?", k: "h" }] },
-  { id: "n3", at: 5.5, end: 6.85, lines: [{ t: "어,", k: "l" }, { t: "*눈 마주쳤네요.*", k: "h" }] },
-  { id: "n4", at: 7.6, end: 9.0, lines: [{ t: "옆 친구한테도", k: "l" }, { t: "*알려주나* 봐요.", k: "h" }] },
-  { id: "n5", at: 9.8, end: 11.1, lines: [{ t: "그 옆에 있는", k: "l" }, { t: "*친구한테도…*", k: "h" }] },
-  { id: "n6", at: 12.1, end: 13.58, lines: [{ t: "아, 이제", k: "l" }, { t: "*온 동네가* 다 아네요.", k: "h" }] },
-  { id: "n7", at: 14.58, end: 16.1, lines: [{ t: "플루 마을에", k: "l" }, { t: "*오신 걸 환영해요.*", k: "h" }] },
-  { id: "n8", at: 16.97, end: 19.12, lines: [{ t: "이렇게 많이 모여 사는데", k: "l" }, { t: "꽤 *조용하죠?*", k: "h" }] },
-  { id: "n9", at: 19.9, end: 21.3, lines: [{ t: "플루들은", k: "l" }, { t: "*말을 못* 하거든요.", k: "h" }] },
-  { id: "n10", at: 22.25, end: 25.07, lines: [{ t: "그래도 누가 제일", k: "l" }, { t: "*신났는지*", k: "h" }, { t: "딱 보이실 거예요.", k: "l" }] },
-  { id: "n11", at: 26.0, end: 28.6, lines: [{ t: "저기 지붕 위에서", k: "l" }, { t: "아까부터 혼자", k: "l" }, { t: "*방방 뛰는* 친구요.", k: "h" }] },
-  { id: "n12", at: 29.8, end: 32.4, lines: [{ t: "이 마을엔 우리가", k: "l" }, { t: "오늘 본", k: "l" }, { t: "*뉴스도* 찾아와요.", k: "h" }] },
-  { id: "n13", at: 33.3, end: 36.66, lines: [{ t: "물가가 오른 날엔", k: "l" }, { t: "플루 하나가 빵집 앞에서", k: "l" }, { t: "*동전을* 한참 세고요.", k: "h" }] },
-  { id: "n14", at: 37.5, end: 42.2, lines: [{ t: "새로운 AI가 나온 날엔", k: "l" }, { t: "온 동네 플루들이", k: "l" }, { t: "*작은 화면 하나를*", k: "h" }, { t: "들여다봐요.", k: "l" }] },
-  { id: "n15", at: 43.15, end: 47.22, lines: [{ t: "그렇게 세상의 경제와", k: "l" }, { t: "시사 이슈가 여기선", k: "l" }, { t: "*플루들의 이야기가* 돼요.", k: "h" }] },
-  { id: "n16", at: 48.25, end: 50.37, lines: [{ t: "자, 이제 마을 안으로", k: "l" }, { t: "*들어가* 보실래요?", k: "h" }] },
-  { id: "n17", at: 51.3, end: 54.23, lines: [{ t: "저기, 여러분 지나가라고", k: "l" }, { t: "*길도* 터주네요.", k: "h" }] },
+  { id: "n1", at: 0.6, end: 2.7, lines: [{ t: "잠깐,", k: "l" }, { t: "*아래* 좀 보실래요?", k: "h" }] },
+  { id: "n2", at: 3.65, end: 5.45, lines: [{ t: "저기 파란 물방울", k: "l" }, { t: "*하나* 보이세요?", k: "h" }] },
+  { id: "n3", at: 6.5, end: 7.72, lines: [{ t: "어,", k: "l" }, { t: "*눈 마주쳤네요.*", k: "h" }] },
+  { id: "n4", at: 8.75, end: 10.05, lines: [{ t: "옆 친구한테", k: "l" }, { t: "*알려주나* 봐요.", k: "h" }] },
+  { id: "n5", at: 10.9, end: 12.33, lines: [{ t: "그 옆에 있는", k: "l" }, { t: "*친구한테도…*", k: "h" }] },
+  { id: "n6", at: 13.45, end: 15.03, lines: [{ t: "아, 이제", k: "l" }, { t: "*온 동네가* 다 아네요.", k: "h" }] },
+  { id: "n7", at: 16.38, end: 17.8, lines: [{ t: "플루 마을에", k: "l" }, { t: "*오신 걸 환영해요.*", k: "h" }] },
+  { id: "n8", at: 18.62, end: 20.92, lines: [{ t: "이렇게 많이 모여 사는데", k: "l" }, { t: "꽤 *조용하죠?*", k: "h" }] },
+  { id: "n9", at: 21.8, end: 23.18, lines: [{ t: "플루들은", k: "l" }, { t: "*말을 못* 하거든요.", k: "h" }] },
+  { id: "n10", at: 24.2, end: 27.3, lines: [{ t: "그래도 누가 제일", k: "l" }, { t: "*신났는지는*", k: "h" }, { t: "딱 보이실 거예요.", k: "l" }] },
+  { id: "n11", at: 28.1, end: 31.05, lines: [{ t: "저기 지붕 위에서", k: "l" }, { t: "아까부터 혼자", k: "l" }, { t: "*방방 뛰는* 친구요.", k: "h" }] },
+  { id: "n12", at: 32.2, end: 35.1, lines: [{ t: "이 마을엔 우리가", k: "l" }, { t: "오늘 본", k: "l" }, { t: "*뉴스도* 찾아와요.", k: "h" }] },
+  { id: "n13", at: 35.88, end: 39.8, lines: [{ t: "물가가 오른 날엔", k: "l" }, { t: "플루 하나가 빵집 앞에서", k: "l" }, { t: "*동전을* 한참 세고요.", k: "h" }] },
+  { id: "n14", at: 40.6, end: 45.32, lines: [{ t: "새로운 AI가 나온 날엔", k: "l" }, { t: "온 동네 플루들이", k: "l" }, { t: "*작은 화면 하나를*", k: "h" }, { t: "들여다봐요.", k: "l" }] },
+  { id: "n15", at: 46.5, end: 51.28, lines: [{ t: "그렇게 세상의 경제와", k: "l" }, { t: "시사 이슈가 여기선", k: "l" }, { t: "*플루들의 이야기가* 돼요.", k: "h" }] },
+  { id: "n16", at: 52.55, end: 54.84, lines: [{ t: "자, 이제 마을 안으로", k: "l" }, { t: "*들어가* 보실래요?", k: "h" }] },
+  { id: "n17", at: 55.78, end: 58.3, lines: [{ t: "저기, 여러분 지나가라고", k: "l" }, { t: "*길도* 터주네요.", k: "h" }] },
 ];
-const END_SEC = 56.4;
+const END_SEC = 60.0;
 const startF = (i: number) => (i === 0 ? 0 : Math.round(RAW[i].at * 30) - 4);
 export const VILLAGE_BEATS: Beat[] = RAW.map((r, i) => {
   const s = startF(i);
@@ -140,12 +140,12 @@ const CAM: [number, number, number, number][] = [
   [T.n10 + 30, 620, 1050, 1.5],
   [T.n11 + 4, 690, 860, 2.5],
   [T.n12 - 4, 690, 860, 2.6],
-  [T.n12 + 18, 420, 1230, 1.55],
-  [T.n13 - 4, 430, 1240, 1.6],
-  [T.n13 + 18, 990, 1430, 2.3],
-  [T.n14 - 4, 990, 1430, 2.35],
-  [T.n14 + 20, 560, 1600, 1.55],
-  [T.n15 - 4, 560, 1600, 1.6],
+  [T.n12 + 18, 420, 1215, 1.28],
+  [T.n13 - 4, 430, 1220, 1.3],
+  [T.n13 + 18, 980, 1235, 1.32],
+  [T.n14 - 4, 980, 1240, 1.36],
+  [T.n14 + 20, 560, 1290, 1.14],
+  [T.n15 - 4, 560, 1295, 1.17],
   [T.n15 + 24, 540, 1280, 1.0],
   [T.n16, 540, 1280, 1.0],
   [T.n17 + 4, 540, 1580, 1.3],
@@ -280,6 +280,25 @@ const Pip: React.FC<{ x: number; y: number; t: number; kind: "!" | "dots" | "not
 // ─────────────────────────────────────────────────────────────
 const Buildings: React.FC<{ f: number; priceUp: number; boardS: number; paperIn: number }> = ({ f, priceUp, boardS, paperIn }) => (
   <g>
+    {/* 하늘: 구름·새 (지붕 위) */}
+    {[
+      { x: 120, y: 420, k: 1.1 },
+      { x: 520, y: 300, k: 0.8 },
+      { x: 900, y: 470, k: 1.0 },
+      { x: 300, y: 600, k: 0.7 },
+    ].map((c, i) => (
+      <g key={`cl${i}`} transform={`translate(${((c.x + f * (0.4 + i * 0.15)) % 1500) - 210} ${c.y + Math.sin(f / 50 + i) * 3}) scale(${c.k})`}>
+        <ellipse rx={110} ry={32} fill={P.white} opacity={0.9} />
+        <circle cx={-34} cy={-18} r={36} fill={P.white} opacity={0.9} />
+        <circle cx={28} cy={-24} r={44} fill={P.white} opacity={0.9} />
+      </g>
+    ))}
+    {[0, 1].map((i) => {
+      const bx = ((200 + i * 60 + f * 1.3) % 1400) - 160;
+      const by = 520 - i * 26 + Math.sin(f / 14 + i) * 8;
+      const w = Math.sin(f * 0.5 + i) * 9;
+      return <path key={`bd${i}`} d={`M${bx - 16},${by - w} Q${bx - 7},${by - 5} ${bx},${by} Q${bx + 7},${by - 5} ${bx + 16},${by - w}`} stroke={P.b500} strokeWidth={4} fill="none" strokeLinecap="round" />;
+    })}
     {/* 먼 언덕·나무 */}
     <path d={`M-300,${GROUND} L-300,1060 Q0,${960 + Math.sin(f / 90) * 3} 300,1030 Q600,1090 840,1000 Q1080,930 1400,1040 L1400,${GROUND} Z`} fill={P.b100} />
     {[60, 230, 520, 820, 1010].map((x, i) => (
@@ -382,27 +401,10 @@ const Plaza: React.FC<{ f: number; path: number }> = ({ f, path }) => (
   </g>
 );
 
-// 하늘 쪽 구름 띠 — 해설 글자 자리를 마을과 겹치지 않게 비워 둔다(화면 좌표)
-const CloudBand: React.FC<{ f: number }> = ({ f }) => (
-  <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 700, pointerEvents: "none" }}>
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 600, background: `linear-gradient(180deg, ${P.paperHi} 0%, ${P.paper} 100%)` }} />
-    <svg width={1080} height={700} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      {Array.from({ length: 16 }).map((_, i) => {
-        const x = ((i * 92 + f * 0.35) % 1472) - 196;
-        const r = 52 + (i % 3) * 16;
-        return <circle key={i} cx={x} cy={590 + (i % 2) * 14 + Math.sin(f / 40 + i) * 3} r={r} fill={P.paper} />;
-      })}
-      {Array.from({ length: 16 }).map((_, i) => {
-        const x = ((i * 92 + 46 + f * 0.35) % 1472) - 196;
-        return <circle key={`b${i}`} cx={x} cy={600 + Math.sin(f / 35 + i * 2) * 3} r={38 + (i % 2) * 10} fill={P.paperHi} />;
-      })}
-    </svg>
-  </div>
-);
 
 // 정면 풍경(시선을 내리기 전): 하늘, 해, 구름, 새, 먼 산 — 글자 자리(위 640px) 아래에만 둔다
 const TILT_PX = 1940;
-const TILT_START = Math.round(1.25 * 30); // "아래" 직전
+const TILT_START = Math.round(1.75 * 30); // "아래" 직전
 const tiltAt = (f: number) => ramp(f, TILT_START, 28, Easing.bezier(0.55, 0, 0.25, 1));
 const SkyAhead: React.FC<{ f: number }> = ({ f }) => (
   <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -631,9 +633,10 @@ export const VillageReel: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm =
         ) : null}
       </div>
       </div>
-      <CloudBand f={f} />
+      {/* 글자 뒤만 살짝 밝게 — 화면은 끝까지 보인다 */}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 760, pointerEvents: "none", background: `linear-gradient(180deg, rgba(250,248,243,0.62) 0%, rgba(250,248,243,0.45) 45%, rgba(250,248,243,0) 100%)` }} />
       {VILLAGE_BEATS.filter((b) => b.lines.length).map((b) => (
-        <Kinetic key={b.id} beat={b} start={STARTS[b.id]} speak={b.speak ?? 0.72} />
+        <Kinetic key={b.id} beat={b} start={STARTS[b.id]} speak={b.speak ?? 0.72} halo />
       ))}
       <PaperGrain />
       <Sounds vo={vo} bgm={bgm} />

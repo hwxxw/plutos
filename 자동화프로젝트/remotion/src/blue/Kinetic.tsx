@@ -31,12 +31,13 @@ const tokenize = (t: string) => {
   return out;
 };
 
-export const Kinetic: React.FC<{ beat: Beat; start: number; top?: number; left?: number; speak?: number }> = ({
+export const Kinetic: React.FC<{ beat: Beat; start: number; top?: number; left?: number; speak?: number; halo?: boolean }> = ({
   beat,
   start,
   top = 230,
   left = 76,
   speak = 0.72,
+  halo = false,
 }) => {
   const f = useCurrentFrame();
   const t = f - start;
@@ -75,6 +76,7 @@ export const Kinetic: React.FC<{ beat: Beat; start: number; top?: number; left?:
               lineHeight: heavy ? 1.08 : 1.25,
               fontWeight: heavy ? 900 : 500,
               letterSpacing: heavy ? "-0.045em" : "-0.02em",
+              textShadow: halo ? `0 0 22px ${P.paperHi}, 0 0 10px ${P.paperHi}, 0 0 3px ${P.paperHi}` : undefined,
               marginTop: li === 0 ? 0 : heavy ? 4 : 10,
             }}
           >
