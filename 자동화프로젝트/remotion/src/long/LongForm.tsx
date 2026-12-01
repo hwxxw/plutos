@@ -42,31 +42,111 @@ const Coin: React.FC<{ x: number; y: number; r?: number; s?: number; rot?: numbe
     <text y={r * 0.38} textAnchor="middle" fontFamily={F} fontWeight={900} fontSize={r * 1.05} fill={P.b800}>$</text>
   </g>
 );
+// 실제 로고(위키미디어 공용, public/logos/CREDITS.md) — 글자 이름으로 찾는다
+const LOGO: Record<string, string> = { 엔비디아: "nvidia", 안트로픽: "anthropic", SK하이닉스: "skhynix", 삼성전자: "samsung", 나스닥: "nasdaq", ChatGPT: "chatgpt" };
+const logoOf = (name: string) => Object.keys(LOGO).find((k) => name.includes(k));
+const Logo: React.FC<{ k: string; w: number; h: number; style?: React.CSSProperties }> = ({ k, w, h, style }) => (
+  <Img src={staticFile(`logos/${LOGO[k] ?? k}.svg`)} style={{ width: w, height: h, objectFit: "contain", display: "block", ...style }} />
+);
+const LogoChip: React.FC<{ k: string; x: number; y: number; w: number; h: number; s: number; f: number; rot?: number }> = ({ k, x, y, w, h, s, f, rot = 0 }) =>
+  s > 0.01 ? (
+    <div style={{ position: "absolute", left: x, top: y + bob(f, x, 3, 60), transform: `translate(-50%,-50%) rotate(${rot + sway(f, x, 1.5, 70)}deg) scale(${s})`, background: P.white, borderRadius: 22, padding: "14px 26px", boxShadow: `0 8px 0 ${P.b900}22`, border: `4px solid ${P.b200}` }}>
+      <Logo k={k} w={w} h={h} />
+    </div>
+  ) : null;
 const fmt = (v: number) => (v >= 1000 ? Math.round(v).toLocaleString("en-US") : v % 1 ? v.toFixed(1) : String(Math.round(v)));
 
 // 진행자 플루 반응
 type Mood = "up" | "down" | "shock" | "think" | "happy" | "look";
-const Host: React.FC<{ f: number; lf: number; mood: Mood; x?: number; h?: number }> = ({ f, lf, mood, x = 1735, h = 230 }) => {
+// 리액션: 대사에 r(생각 풍선 글)이 붙은 문장에서 플루가 펄쩍/움찔하며 속마음을 띄운다
+export const REACT_LEN = 78;
+type React_ = { rlf: number; text: string; rm: string };
+const Host: React.FC<{ f: number; lf: number; mood: Mood; x?: number; h?: number; react?: React_ }> = ({ f, lf, mood: baseMood, x = 1735, h = 230, react }) => {
   const enter = ramp(lf, 0, 14, easeOut);
-  const hp = mood === "up" || mood === "happy" ? Math.max(0, Math.sin((lf - 20) * 0.25)) * (lf > 20 && lf < 60 ? 30 : 0) : 0;
+  const r = react && react.rlf >= 0 && react.rlf < REACT_LEN ? react : undefined;
+  const rm = r?.rm;
+  const mood: Mood = rm === "shock" ? "shock" : rm === "sad" ? "down" : rm === "happy" ? "happy" : rm === "think" ? "think" : baseMood;
+  const rl = r ? r.rlf : 999;
+  // 리액션 몸짓: 놀람=펄쩍 뛰고 부르르, 기쁨=통통 두 번, 슬픔=찌그러짐, 생각=갸웃
+  const jump = rm === "shock" ? Math.max(0, Math.sin(clamp(rl / 14) * Math.PI)) * 70 : rm === "happy" ? Math.abs(Math.sin(clamp(rl / 30) * Math.PI * 2)) * 40 : 0;
+  const hp = !r && (mood === "up" || mood === "happy") ? Math.max(0, Math.sin((lf - 20) * 0.25)) * (lf > 20 && lf < 60 ? 30 : 0) : 0;
+  const squash = rm === "sad" ? -0.12 * fadeWin(rl, 4, REACT_LEN - 6) : rm === "shock" && rl > 12 && rl < 20 ? 0.15 : 0;
+  const ml = r ? rl : lf - 18;
   return (
-    <Mascot
-      x={x + (1 - enter) * 260}
-      y={FL}
-      h={h}
-      seed={1}
-      color="blue"
-      look={mood === "look" || mood === "think" ? { x: -1, y: -0.4 } : mood === "down" ? { x: -1, y: 0.3 } : { x: -0.9, y: -0.6 }}
-      lift={hp}
-      wide={mood === "shock" || mood === "down" ? fadeIn(lf, 16) : 0}
-      happy={mood === "happy" || (mood === "up" && lf > 30) ? 1 : 0}
-      armUp={mood === "up" || mood === "happy" ? 0.8 : 0}
-      tilt={mood === "think" ? 8 : 0}
-      shake={mood === "shock" ? fadeWin(lf, 16, 40) * 0.5 : 0}
-      emote={mood === "up" ? "spark" : mood === "down" ? "sweat" : mood === "shock" ? "!!" : mood === "think" ? "?" : mood === "happy" ? "heart" : undefined}
-      emoteT={lf - 18}
-      motion={(fr) => ({ x: x + (1 - ramp(fr - (f - lf), 0, 14, easeOut)) * 260, y: FL })}
-    />
+    <>
+      <Mascot
+        x={x + (1 - enter) * 260}
+        y={FL}
+        h={h}
+        seed={1}
+        color="blue"
+        look={mood === "look" || mood === "think" ? { x: -1, y: -0.4 } : mood === "down" ? { x: -1, y: 0.3 } : r && rm === "shock" ? { x: 0, y: 0 } : { x: -0.9, y: -0.6 }}
+        lift={hp + jump}
+        squash={squash}
+        wide={mood === "shock" || mood === "down" ? fadeIn(r ? rl : lf, r ? 2 : 16) : 0}
+        happy={mood === "happy" || (mood === "up" && lf > 30) ? 1 : 0}
+        armUp={mood === "up" || mood === "happy" || (r && rm === "shock" && rl < 30) ? 0.8 : 0}
+        armLUp={r && rm === "shock" && rl < 30 ? 0.8 : 0}
+        tilt={mood === "think" ? 8 + (r ? Math.sin(rl * 0.15) * 4 : 0) : 0}
+        shake={mood === "shock" ? fadeWin(ml, r ? 14 : 16, r ? 44 : 40) * (r ? 0.9 : 0.5) : 0}
+        emote={r ? undefined : mood === "up" ? "spark" : mood === "down" ? "sweat" : mood === "shock" ? "!!" : mood === "think" ? "?" : mood === "happy" ? "heart" : undefined}
+        emoteT={lf - 18}
+        motion={(fr) => ({ x: x + (1 - ramp(fr - (f - lf), 0, 14, easeOut)) * 260, y: FL })}
+      />
+      {r ? <ThoughtBubble rlf={r.rlf} text={r.text} rm={r.rm} f={f} hx={x} headY={FL - h - jump} /> : null}
+    </>
+  );
+};
+
+// 생각 풍선: 화면 오른쪽 끝(1900)을 넘지 않게 x 1585~1895 안에
+const ThoughtBubble: React.FC<{ rlf: number; text: string; rm: string; f: number; hx: number; headY: number }> = ({ rlf, text, rm, f, hx, headY }) => {
+  const out = ramp(rlf, REACT_LEN - 10, 10);
+  const s1 = pop(rlf, 2) * (1 - out);
+  const s2 = pop(rlf, 5) * (1 - out);
+  const s = pop(rlf, 8) * (1 - out);
+  if (s1 < 0.01) return null;
+  const lines = text.split("\n");
+  const cx = 1738;
+  const cy = 470 + bob(f, 7, 6, 50);
+  const W = 256;
+  const maxLen = Math.max(...lines.map((l) => [...l].length));
+  const fs = Math.min(lines.length > 1 ? 40 : 46, 226 / (maxLen * 0.92));
+  const H = lines.length > 1 ? 150 : 110;
+  const rot = sway(f, 3, 2.5, 46) + (rm === "shock" ? Math.sin(rlf * 1.3) * 3 * clamp(1 - rlf / 25) : 0);
+  // 뭉게구름 테두리: 타원 둘레에 동그라미를 둘러 붙인다
+  const puffs = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2;
+    return { x: Math.cos(a) * (W / 2 - 18), y: Math.sin(a) * (H / 2 - 14), r: 30 + ((i * 7) % 3) * 4 + Math.sin(f * 0.12 + i) * 2 };
+  });
+  return (
+    <svg width={LW} height={LH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+      <circle cx={hx - 18} cy={headY - 26} r={10 * s1} fill={P.white} stroke={P.b300} strokeWidth={4} />
+      <circle cx={hx - 4} cy={headY - 62} r={17 * s2} fill={P.white} stroke={P.b300} strokeWidth={4} />
+      <g transform={`translate(${cx} ${cy}) rotate(${rot}) scale(${s})`}>
+        {puffs.map((p, i) => (
+          <circle key={`o${i}`} cx={p.x} cy={p.y} r={p.r} fill={P.white} stroke={P.b300} strokeWidth={5} />
+        ))}
+        {puffs.map((p, i) => (
+          <circle key={`i${i}`} cx={p.x} cy={p.y} r={p.r - 5} fill={P.white} />
+        ))}
+        <ellipse rx={W / 2 - 10} ry={H / 2 - 6} fill={P.white} />
+        {lines.map((l, i) => (
+          <text
+            key={i}
+            x={0}
+            y={(i - (lines.length - 1) / 2) * fs * 1.18 + fs * 0.34 + Math.sin(f * 0.2 + i) * 1.5}
+            textAnchor="middle"
+            fontFamily={F}
+            fontWeight={900}
+            fontSize={fs}
+            fill={rm === "shock" ? P.b700 : P.ink}
+            letterSpacing="-0.03em"
+          >
+            {l}
+          </text>
+        ))}
+      </g>
+    </svg>
   );
 };
 const fadeIn = (lf: number, at: number) => ramp(lf, at, 8);
@@ -195,9 +275,12 @@ const HeadlinesScene: React.FC<SP> = ({ lf, p, m, f }) => {
         const s = pop(lf, at, 30, 12, 180);
         return (
           <Card key={i} x={200 + (i % 2) * 120} y={150 + i * 230} w={1160} h={180} s={s} rot={i % 2 ? 1.5 : -1.5} f={f} seed={i * 7}>
-            <div style={{ position: "absolute", left: 34, top: 30, background: P.b600, borderRadius: 14, padding: "6px 20px 10px", ...txt(30, 900, P.white) }}>{it.tag}</div>
+            <div style={{ position: "absolute", left: 34, top: 30, display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ background: P.b600, borderRadius: 14, padding: "6px 20px 10px", ...txt(30, 900, P.white) }}>{it.tag}</div>
+              <div style={{ ...txt(24, 700, P.b400) }}>속보</div>
+            </div>
             <div style={{ position: "absolute", left: 34, top: 96, ...txt(48, 900, P.ink) }}>{it.text}</div>
-            <div style={{ position: "absolute", right: 30, top: 34, ...txt(24, 700, P.b400) }}>속보</div>
+            {logoOf(it.tag) ? <Logo k={logoOf(it.tag) as string} w={260} h={44} style={{ position: "absolute", right: 34, top: 30, objectPosition: "right center" }} /> : null}
           </Card>
         );
       })}
@@ -288,7 +371,8 @@ const ChatScene: React.FC<SP> = ({ lf, m, f }) => {
         {[0, 1, 2].map((i) => (
           <div key={i} style={{ position: "absolute", left: 34 + i * 34, top: 32, width: 22, height: 22, borderRadius: 11, background: i ? P.b300 : P.b600 }} />
         ))}
-        <div style={{ position: "absolute", left: 160, top: 22, ...txt(34, 900, P.b800) }}>ChatGPT 공개</div>
+        <Logo k="ChatGPT" w={44} h={44} style={{ position: "absolute", left: 150, top: 21, transform: `rotate(${f * 0.6}deg)` }} />
+        <div style={{ position: "absolute", left: 210, top: 22, ...txt(34, 900, P.b800) }}>ChatGPT 공개</div>
         <div style={{ position: "absolute", right: 44, top: 140, maxWidth: 760, background: P.b600, borderRadius: "28px 28px 6px 28px", padding: "22px 30px 26px", ...txt(42, 700, P.white), opacity: lf >= qa ? 1 : 0, whiteSpace: "normal" }}>
           {q.slice(0, n)}
           <span style={{ opacity: Math.floor(f / 8) % 2 }}>|</span>
@@ -351,7 +435,10 @@ const CrownScene: React.FC<SP> = ({ lf, p, f }) => {
   return (
     <>
       <Card x={300} y={230} w={1120} h={480} s={s} f={f}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 70, textAlign: "center", ...txt(48, 700, P.b700) }}>{p.name as string}</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 62, display: "flex", justifyContent: "center", alignItems: "center", gap: 24 }}>
+          {logoOf(p.name as string) ? <Logo k={logoOf(p.name as string) as string} w={logoOf(p.name as string) === "SK하이닉스" ? 110 : 250} h={58} /> : null}
+          <div style={{ ...txt(48, 700, P.b700) }}>{p.name as string}</div>
+        </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", ...txt(110, 900, P.b600) }}>{p.v as string}</div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 330, textAlign: "center", ...txt(38, 700, P.ink) }}>{p.sub as string}</div>
       </Card>
@@ -373,7 +460,11 @@ const TickerScene: React.FC<SP> = ({ lf, p, m, f }) => {
   return (
     <>
       <Card x={260} y={140} w={1180} h={660} dark s={pop(lf, 2, 30, 14, 160)} f={f}>
-        <div style={{ position: "absolute", left: 50, top: 40, ...txt(44, 900, P.b200) }}>{p.name as string}</div>
+        <div style={{ position: "absolute", left: 50, top: 30, display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ background: P.white, borderRadius: 14, padding: "14px 20px" }}><Logo k="안트로픽" w={230} h={26} /></div>
+          <div style={{ background: P.white, borderRadius: 14, padding: "8px 16px" }}><Logo k="나스닥" w={120} h={38} /></div>
+          <div style={{ ...txt(44, 900, P.b200) }}>상장</div>
+        </div>
         <div style={{ position: "absolute", right: 50, top: 46, display: "flex", alignItems: "center", gap: 12, ...txt(30, 900, P.b300) }}>
           <span style={{ width: 16, height: 16, borderRadius: 8, background: Math.floor(f / 10) % 2 ? P.b300 : P.b600, display: "inline-block" }} />LIVE
         </div>
@@ -401,8 +492,9 @@ const StocksScene: React.FC<SP> = ({ lf, p, f }) => {
     <>
       {items.map((it, i) => (
         <Card key={i} x={x0 + i * (W1 + 60)} y={200} w={W1} h={500} s={pop(lf, 6 + i * 16, 30, 10, 200)} f={f} seed={i}>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 60, textAlign: "center", ...txt(50, 900, P.ink) }}>{it.name}</div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 160, textAlign: "center", ...txt(120, 900, P.b900), transform: `translateX(${Math.sin(f * 1.4) * (lf < 40 ? 4 : 0)}px)` }}>▼{it.chg.replace("−", "")}</div>
+          {logoOf(it.name) ? <Logo k={logoOf(it.name) as string} w={300} h={50} style={{ position: "absolute", left: 110, top: 30 }} /> : null}
+          <div style={{ position: "absolute", left: 0, right: 0, top: logoOf(it.name) ? 92 : 60, textAlign: "center", ...txt(logoOf(it.name) ? 44 : 50, 900, P.ink) }}>{it.name}</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 160, textAlign: "center", ...txt(it.chg.length > 5 ? 92 : 120, 900, P.b900), transform: `translateX(${Math.sin(f * 1.4) * (lf < 40 ? 4 : 0)}px)` }}>▼{it.chg.replace("−", "")}</div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 360, textAlign: "center", ...txt(34, 700, P.b500) }}>{it.sub}</div>
         </Card>
       ))}
@@ -455,8 +547,8 @@ const HbmScene: React.FC<SP> = ({ lf, f }) => {
           </g>
         ))}
       </svg>
-      <Pill x={500} y={760} text="SK하이닉스" s={pop(lf, 40)} size={36} f={f} />
-      <Pill x={1220} y={760} text="삼성전자" s={pop(lf, 52)} size={36} f={f} />
+      <LogoChip k="SK하이닉스" x={500} y={775} w={120} h={64} s={pop(lf, 40)} f={f} />
+      <LogoChip k="삼성전자" x={1220} y={775} w={250} h={40} s={pop(lf, 52)} f={f} rot={2} />
     </>
   );
 };
@@ -772,7 +864,10 @@ const LoopScene: React.FC<SP> = ({ lf, m, f }) => {
           const a = -Math.PI / 2 + ((f * 0.02 + i / 5) % 1) * Math.PI * 2;
           return lf > mk(m, 1, 40) ? <Coin key={i} x={cx + R * Math.cos(a)} y={cy + R * Math.sin(a)} r={20} /> : null;
         })}
-        {node(A, "엔비디아", pop(lf, 6), true)}
+        <g transform={`translate(${A.x} ${A.y}) scale(${pop(lf, 6)})`}>
+          <rect x={-150} y={-56} width={300} height={112} rx={30} fill={P.white} stroke={P.b900} strokeWidth={8} />
+          <image href={staticFile("logos/nvidia.svg")} x={-120} y={-24} width={240} height={48} preserveAspectRatio="xMidYMid meet" />
+        </g>
         {node(B, "안트로픽 등", pop(lf, mk(m, 1, 40)))}
         {node(C, "칩 구매", pop(lf, mk(m, 2, 80)))}
         <g transform={`translate(${cx} ${cy}) scale(${q})`}>
@@ -812,7 +907,7 @@ const GlutScene: React.FC<SP> = ({ lf, f }) => {
 };
 
 const TimelineScene: React.FC<SP> = ({ lf, dur, p, m, f }) => {
-  const items = p.items as { d: string; t: string }[];
+  const items = p.items as { d: string; t: string; fl?: string[]; lg?: string }[];
   const x0 = 220;
   const x1 = 1500;
   return (
@@ -830,8 +925,14 @@ const TimelineScene: React.FC<SP> = ({ lf, dur, p, m, f }) => {
           <React.Fragment key={i}>
             <div style={{ position: "absolute", left: x, top: 500, width: 30, height: 30, marginLeft: -15, marginTop: -15, borderRadius: 15, background: s > 0.5 ? P.b600 : P.b200 }} />
             <div style={{ position: "absolute", left: x, top: up ? 330 : 560, transform: `translateX(-50%) scale(${s})`, transformOrigin: up ? "50% 100%" : "50% 0", opacity: clamp(s), width: 360, textAlign: "center" }}>
-              <div style={{ display: "inline-block", background: i === items.length - 1 ? P.b900 : P.b600, borderRadius: 12, padding: "4px 18px 8px", ...txt(32, 900, P.white) }}>{it.d}</div>
-              <div style={{ marginTop: 10, ...txt(30, 700, P.ink), whiteSpace: "normal", lineHeight: 1.3 }}>{it.t}</div>
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 10 }}>
+                <div style={{ background: i === items.length - 1 ? P.b900 : P.b600, borderRadius: 12, padding: "4px 18px 8px", ...txt(32, 900, P.white) }}>{it.d}</div>
+                {(it.fl ?? []).map((c) => (
+                  <Img key={c} src={staticFile(`logos/flag_${c}.svg`)} style={{ height: 36, width: 54, objectFit: "cover", borderRadius: 6, border: `3px solid ${P.white}`, boxShadow: `0 3px 0 ${P.b900}33`, transform: `rotate(${sway(f, i * 3 + c.length, 4, 40)}deg)` }} />
+                ))}
+                {it.lg ? <div style={{ background: P.white, borderRadius: 10, padding: "6px 10px", border: `3px solid ${P.b200}` }}><Logo k={it.lg} w={it.lg === "anthropic" ? 130 : 70} h={it.lg === "anthropic" ? 16 : 22} /></div> : null}
+              </div>
+              <div style={{ marginTop: 10, ...txt(30, 700, P.ink), whiteSpace: "normal", wordBreak: "keep-all", lineHeight: 1.3 }}>{it.t}</div>
             </div>
           </React.Fragment>
         );
@@ -1161,6 +1262,12 @@ const hostMood = (s: TScene): Mood => {
   return "look";
 };
 
+const REACTS = TL.lines.filter((l) => l.r);
+const reactAt = (s: TScene, f: number): React_ | undefined => {
+  const l = REACTS.find((x) => x.from >= s.from && x.from < s.to && f >= x.from + 6 && f < Math.min(x.from + 6 + REACT_LEN, s.to - 8));
+  return l ? { rlf: f - l.from - 6, text: l.r as string, rm: l.rm ?? "think" } : undefined;
+};
+
 const SceneHost: React.FC<{ s: TScene; f: number }> = ({ s, f }) => {
   const lf = f - s.from;
   const dur = s.to - s.from;
@@ -1171,7 +1278,7 @@ const SceneHost: React.FC<{ s: TScene; f: number }> = ({ s, f }) => {
   return (
     <AbsoluteFill style={{ opacity: Math.min(enter, 1 - exit), transform: `translateX(${(1 - enter) * 60 - exit * 60}px)` }}>
       {C ? <C lf={lf} dur={dur} p={s.p} m={s.marks} f={f} /> : null}
-      {!NO_HOST.has(s.kind) ? <Host f={f} lf={lf} mood={hostMood(s)} /> : null}
+      {!NO_HOST.has(s.kind) ? <Host f={f} lf={lf} mood={hostMood(s)} react={reactAt(s, f)} /> : null}
     </AbsoluteFill>
   );
 };
@@ -1247,6 +1354,12 @@ export const LongForm: React.FC<{ vo?: string }> = ({ vo }) => {
       })}
       {vo ? <Audio src={staticFile(vo)} /> : null}
       {TL.scenes.map((s, i) => (i ? <Sfx key={`s${i}`} at={s.from - 6} src="premium/swoosh.wav" v={0.18} /> : null))}
+      {REACTS.map((l, i) => (
+        <React.Fragment key={`r${i}`}>
+          <Sfx at={l.from + 8} src="sfx/pop.wav" v={0.3} />
+          {l.rm === "shock" ? <Sfx at={l.from + 6} src="premium/switch.wav" v={0.22} /> : null}
+        </React.Fragment>
+      ))}
       {TL.chapters.filter((c) => c.card >= 0).map((c, i) => (
         <React.Fragment key={`c${i}`}>
           <Sfx at={c.card} src="sfx/whoosh-low.wav" v={0.35} />
