@@ -76,6 +76,8 @@ export type MascotPose = {
   tie?: boolean; // 넥타이 (앵커)
   apron?: boolean; // 앞치마 (가게 주인)
   sash?: string; // 어깨띠 글자 (예: 시장)
+  // 몸 돌리기(2D): -1 왼쪽 옆모습 … 0 정면 … 1 오른쪽 옆모습. 눈·입이 몸 둘레를 따라 돌아가고 먼 쪽은 몸 뒤로 숨는다.
+  turn?: number;
 };
 
 // 귀 위치(캔버스 좌표, 각도)
@@ -282,6 +284,7 @@ export const Mascot: React.FC<MascotPose> = ({
   apron = false,
   sash,
   hat = false,
+  turn = 0,
 }) => {
   const f = useCurrentFrame();
   const s = h / BODY_H;
@@ -295,13 +298,33 @@ export const Mascot: React.FC<MascotPose> = ({
     Math.sin(f * 0.085 + seed * 1.3) * 9 +
     wig(f, seed + 51, 0.03) * 7 +
     shake * Math.sin(f * 0.9 - 0.9) * 30;
-  const tail = (flip ? -1 : 1) * tailWorld;
+  const tail = (flip ? -1 : 1) * tailWorld - turn * 22;
+  const tn = Math.max(-1, Math.min(1, turn));
+  const at = Math.abs(tn);
+  // 둥근 몸 위의 점이 돌아갈 때: x = R·sin(θ0+θ), 폭 = cos(θ0+θ)
+  const TH = tn * 1.15;
+  const around = (cx: number, rad = 300) => {
+    const th0 = Math.asin(Math.max(-1, Math.min(1, (cx - 527) / rad)));
+    const a = th0 + TH;
+    const c = Math.cos(a);
+    return { dx: 527 + rad * Math.sin(a) - cx, k: Math.max(0, c), vis: c > 0.12 ? Math.min(1, (c - 0.12) / 0.15) : 0 };
+  };
+  const bodyMask = staticFile(`character/rig/${color}/body.png`);
+  const masked: React.CSSProperties = {
+    position: "absolute", left: 0, top: 0, width: CW, height: CH,
+    WebkitMaskImage: `url(${bodyMask})`, maskImage: `url(${bodyMask})`,
+    WebkitMaskSize: `${CW}px ${CH}px`, maskSize: `${CW}px ${CH}px`, WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
+  };
+  const armLdx = tn > 0 ? tn * 170 : tn * 40;
+  const armRdx = tn < 0 ? tn * 170 : tn * 40;
+  const legLdx = tn * 30 + (tn > 0 ? tn * 70 : 0);
+  const legRdx = tn * 30 + (tn < 0 ? tn * 70 : 0);
 
   // 숨쉬기 + 미세한 몸 흔들림 (항상)
   const br = Math.sin((f / 78) * Math.PI * 2 + seed);
   const nodK = nod * Math.max(0, Math.sin(f * 0.55));
   const sy = (1 + br * 0.018) * (1 - squash * 0.14) * (1 - nodK * 0.07);
-  const sx = (1 - br * 0.01) * (1 + squash * 0.12);
+  const sx = (1 - br * 0.01) * (1 + squash * 0.12) * (1 - 0.07 * Math.min(1, Math.abs(turn)));
   const walkPh = f * 0.42 + seed;
   const walkBob = walk * Math.abs(Math.sin(walkPh)) * 22;
   const rot = tilt + wig(f, seed + 5, 0.015) * 1.6 + shake * Math.sin(f * 0.9) * 7 + walk * Math.sin(walkPh) * 2.5;
@@ -332,9 +355,9 @@ export const Mascot: React.FC<MascotPose> = ({
     ) : (
       <Img src={staticFile(`character/rig/${name}.png`)} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...extra }} />
     );
-  const rotAt = (p: { x: number; y: number }, deg: number, ty = 0): React.CSSProperties => ({
+  const rotAt = (p: { x: number; y: number }, deg: number, ty = 0, tx = 0): React.CSSProperties => ({
     transformOrigin: `${p.x}px ${p.y}px`,
-    transform: `translateY(${-ty}px) rotate(${deg}deg)`,
+    transform: `translate(${tx}px, ${-ty}px) rotate(${deg}deg)`,
   });
 
   const shW = h * 0.62 * (1 - Math.min(0.5, (lift + walkBob * s) / 400));
@@ -372,8 +395,8 @@ export const Mascot: React.FC<MascotPose> = ({
           transform: `translateY(${-lift - walkBob * s}px) scale(${s * (flip ? -1 : 1)}, ${s}) rotate(${rot}deg) scale(${sx}, ${sy})`,
         }}
       >
-        {layer("legL", rotAt(PIV.legL, -walk * Math.sin(walkPh) * 5, legLlift))}
-        {layer("legR", rotAt(PIV.legR, walk * Math.sin(walkPh) * 5, legRlift))}
+        {layer("legL", rotAt(PIV.legL, -walk * Math.sin(walkPh) * 5, legLlift, legLdx))}
+        {layer("legR", rotAt(PIV.legR, walk * Math.sin(walkPh) * 5, legRlift, legRdx))}
         {outfit === "hoodie" ? (
           <>
             <Img src={staticFile("character/rig/outfit/hoodie_armL.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...rotAt(PIV.armL, armLrot) }} />
@@ -381,8 +404,8 @@ export const Mascot: React.FC<MascotPose> = ({
           </>
         ) : (
           <>
-            {layer("armL", rotAt(PIV.armL, armLrot))}
-            {layer("armR", rotAt(PIV.armR, armRrot))}
+            {layer("armL", rotAt(PIV.armL, armLrot, 0, armLdx))}
+            {layer("armR", rotAt(PIV.armR, armRrot, 0, armRdx))}
           </>
         )}
         {layer("joints")}
@@ -476,8 +499,17 @@ export const Mascot: React.FC<MascotPose> = ({
             </g>
           </svg>
         ) : null}
+        <div style={masked}>
+        {at > 0.01 ? (
+          <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, at * 1.3), background: `linear-gradient(${tn > 0 ? 90 : 270}deg, ${cast.dark}cc 0%, ${cast.dark}55 30%, transparent 58%)` }} />
+        ) : null}
         <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-          {EYES.map((e, i) => {
+          {EYES.map((e0, i) => {
+            const ar = around(e0.cx);
+            if (!ar.vis) return null;
+            const e = { ...e0 };
+            const wrapT = `translate(${e.cx + ar.dx} ${e.cy}) scale(${0.25 + 0.75 * ar.k} 1) translate(${-e.cx} ${-e.cy})`;
+            return <g key={i} transform={wrapT} opacity={ar.vis}>{(() => {
             if (happy > 0.5) {
               // 눈웃음: 위로 볼록한 굵은 선
               return (
@@ -511,8 +543,21 @@ export const Mascot: React.FC<MascotPose> = ({
                 ) : null}
               </g>
             );
+            })()}</g>;
           })}
         </svg>
+        {costume === "pig" || costume === "cow" ? null : (() => {
+          const ar = around(530, 320);
+          return ar.vis ? (
+            <div style={{ position: "absolute", inset: 0, opacity: ar.vis, transformOrigin: "530px 730px", transform: `translateX(${ar.dx}px) scaleX(${0.35 + 0.65 * ar.k})` }}>
+              {layer("smile", {
+                transformOrigin: "530px 730px",
+                transform: `scale(${(1 + bob(f, seed, 0.025, 60)) * (1 - wide * 0.35)}, ${(1 + bob(f, seed, 0.025, 60)) * (1 + wide * 0.6)})`,
+              })}
+            </div>
+          ) : null;
+        })()}
+        </div>
         {costume ? (
           <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
             {costume === "cow" ? (
@@ -578,10 +623,6 @@ export const Mascot: React.FC<MascotPose> = ({
             </g>
           </svg>
         ) : null}
-        {costume === "pig" || costume === "cow" ? null : layer("smile", {
-          transformOrigin: "530px 730px",
-          transform: `scale(${(1 + bob(f, seed, 0.025, 60)) * (1 - wide * 0.35)}, ${(1 + bob(f, seed, 0.025, 60)) * (1 + wide * 0.6)})`,
-        })}
       </div>
       {outfitPuff >= 0 && outfitPuff < 1 ? (
         <svg width={1} height={1} style={{ position: "absolute", left: 0, top: -h * 0.45, overflow: "visible" }}>
