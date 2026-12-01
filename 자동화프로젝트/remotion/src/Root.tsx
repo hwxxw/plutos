@@ -14,6 +14,7 @@ import { LeverageReel, LV_DURATION } from "./blue/LeverageReel";
 import { CastSheet } from "./blue/CastSheet";
 import { SpaceXReel, SX_DURATION } from "./blue/SpaceXReel";
 import { JackReel, JACK_DURATION } from "./blue/JackReel";
+import { VillageReel, VILLAGE_DURATION } from "./blue/VillageReel";
 import { FableReel, FB_DURATION } from "./blue/FableReel";
 import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
 
@@ -188,6 +189,19 @@ export const RemotionRoot: React.FC = () => {
       height={1920}
       durationInFrames={JACK_DURATION}
       defaultProps={{ vo: "vo/jack_vo.wav", bgm: "trust/bgm_jack.mp3" } as { vo?: string; bgm?: string }}
+      calculateMetadata={async () => {
+        await fontsLoaded;
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueVillage"
+      component={VillageReel}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={VILLAGE_DURATION}
+      defaultProps={{ bgm: "trust/bgm_village.mp3" } as { vo?: string; bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
