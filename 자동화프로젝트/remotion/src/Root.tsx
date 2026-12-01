@@ -16,6 +16,7 @@ import { SpaceXReel, SX_DURATION } from "./blue/SpaceXReel";
 import { JackReel, JACK_DURATION } from "./blue/JackReel";
 import { VillageReel, VILLAGE_DURATION } from "./blue/VillageReel";
 import { LongForm, LONG_DURATION } from "./long/LongForm";
+import { FluSample } from "./flu/FluSample";
 import { FableReel, FB_DURATION } from "./blue/FableReel";
 import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
 
@@ -221,6 +222,8 @@ export const RemotionRoot: React.FC = () => {
         return {};
       }}
     />
+    <Composition id="FluSampleA" component={FluSample} fps={FPS} width={1080} height={1920} durationInFrames={120} defaultProps={{ look: "A" as const }} />
+    <Composition id="FluSampleC" component={FluSample} fps={FPS} width={1080} height={1920} durationInFrames={120} defaultProps={{ look: "C" as const }} />
     </>
   );
 };
