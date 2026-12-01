@@ -189,6 +189,7 @@ for name in a.shots.split(","):
     for o in SPR:
         o.constraints[0].mute = name == "D"
         o.rotation_euler = (-math.pi / 2, 0, 0) if name == "D" else (0, 0, 0)
+        o.location.z = 0.2 if name == "D" else 0.0
     bpy.context.view_layer.update()
     sc.render.filepath = os.path.join(a.out, f"village_{name}.png")
     t = time.time()
