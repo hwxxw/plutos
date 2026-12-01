@@ -70,7 +70,8 @@ export type MascotPose = {
   lanyard?: boolean; // 감독관 목걸이 명찰
   outfitPuff?: number; // 옷 갈아입을 때 연기 (0..1 진행)
   // 역할 분장(기본 형태는 언제나 플루): 돼지 코·귀 / 늑대 귀·코
-  costume?: "pig" | "wolf";
+  costume?: "pig" | "wolf" | "cow";
+  hat?: boolean; // 챙 넓은 뾰족 모자 (떠돌이 상인)
   sly?: number; // 0..1 실눈(눈꺼풀 내려옴)
   tie?: boolean; // 넥타이 (앵커)
   apron?: boolean; // 앞치마 (가게 주인)
@@ -280,6 +281,7 @@ export const Mascot: React.FC<MascotPose> = ({
   tie = false,
   apron = false,
   sash,
+  hat = false,
 }) => {
   const f = useCurrentFrame();
   const s = h / BODY_H;
@@ -393,6 +395,16 @@ export const Mascot: React.FC<MascotPose> = ({
                     <path d="M-70,30 Q-62,-80 0,-128 Q62,-80 70,30 Z" fill={cast.dark} />
                     <path d="M-40,10 Q-34,-56 0,-86 Q34,-56 40,10 Z" fill={cast.light} />
                   </>
+                ) : costume === "cow" ? (
+                  <>
+                    {/* 뿔 */}
+                    <path transform={`translate(${i ? 30 : -30} -70)`} d={i ? "M-46,40 Q-56,-100 64,-230 Q30,-210 18,-120 Q10,-40 46,40 Z" : "M46,40 Q56,-100 -64,-230 Q-30,-210 -18,-120 Q-10,-40 -46,40 Z"} fill={P.cream} stroke={cast.dark} strokeWidth={8} strokeLinejoin="round" />
+                    {/* 옆으로 처진 귀 */}
+                    <g transform={`translate(${i ? 96 : -96} 70) rotate(${(i ? 1 : -1) * (70 + Math.sin(f * 0.12 + seed + i) * 8)})`}>
+                      <ellipse rx={46} ry={100} fill={cast.dark} />
+                      <ellipse rx={24} ry={66} fill={cast.light} />
+                    </g>
+                  </>
                 ) : (
                   <>
                     <path d="M-66,40 L-8,-190 Q0,-200 8,-190 L66,40 Z" fill={cast.dark} />
@@ -503,7 +515,22 @@ export const Mascot: React.FC<MascotPose> = ({
         </svg>
         {costume ? (
           <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-            {costume === "pig" ? (
+            {costume === "cow" ? (
+              <g>
+                <g transform={`translate(530 742) scale(${1 + bob(f, seed + 4, 0.025, 54)})`}>
+                  <ellipse rx={132} ry={84} fill={cast.light} stroke={cast.dark} strokeWidth={9} />
+                  <ellipse cx={-46} cy={-4} rx={16} ry={24} fill={cast.dark} />
+                  <ellipse cx={46} cy={-4} rx={16} ry={24} fill={cast.dark} />
+                  <path d={`M-40,${44 - wide * 4} Q0,${62 + happy * 12 + wide * 14} 40,${44 - wide * 4}`} fill="none" stroke={cast.dark} strokeWidth={12} strokeLinecap="round" />
+                </g>
+                {/* 목방울 */}
+                <path d="M420,856 Q527,900 634,856" fill="none" stroke={P.b800} strokeWidth={20} strokeLinecap="round" />
+                <g transform={`rotate(${Math.sin(f * 0.22 + seed) * 12} 527 890)`}>
+                  <path d="M490,890 Q490,860 527,860 Q564,860 564,890 L578,960 L476,960 Z" fill={P.b300} stroke={P.b800} strokeWidth={8} strokeLinejoin="round" />
+                  <circle cx={527} cy={968} r={13} fill={P.b800} />
+                </g>
+              </g>
+            ) : costume === "pig" ? (
               <g transform={`translate(530 708) scale(${1 + bob(f, seed + 4, 0.03, 50)})`}>
                 <ellipse rx={88} ry={62} fill={cast.light} stroke={cast.dark} strokeWidth={9} />
                 <ellipse cx={-30} cy={2} rx={14} ry={22} fill={cast.dark} />
@@ -541,7 +568,17 @@ export const Mascot: React.FC<MascotPose> = ({
             </g>
           </svg>
         ) : null}
-        {costume === "pig" ? null : layer("smile", {
+        {hat ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <g transform={`translate(${505 + tail * tailWeight(200)} 250) rotate(${-14 + Math.sin(f * 0.07 + seed) * 2})`}>
+              <ellipse cx={0} cy={40} rx={300} ry={58} fill={P.b900} />
+              <path d={`M-150,40 Q-120,-120 ${40 + tail * 0.5},-250 Q90,-120 150,40 Z`} fill={P.b900} />
+              <path d="M-146,20 Q0,52 146,20 L150,44 Q0,78 -150,44 Z" fill={P.b300} />
+              <path d={`M${40 + tail * 0.5},-250 l10,-10`} stroke={P.b900} strokeWidth={10} strokeLinecap="round" />
+            </g>
+          </svg>
+        ) : null}
+        {costume === "pig" || costume === "cow" ? null : layer("smile", {
           transformOrigin: "530px 730px",
           transform: `scale(${(1 + bob(f, seed, 0.025, 60)) * (1 - wide * 0.35)}, ${(1 + bob(f, seed, 0.025, 60)) * (1 + wide * 0.6)})`,
         })}

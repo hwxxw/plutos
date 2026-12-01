@@ -11,3 +11,4 @@
 - `bgm_spacex.mp3` ← On The Edge (6s부터 122s) — 스페이스X 편
 
 ## 앞으로 (Pixabay 음악 · Mixkit 우선)
+- 2026-12-01 `bgm_jack.mp3` ← Mixkit #9 (https://assets.mixkit.co/music/9/9.mp3) 0s부터 50s · Mixkit Stock Music Free License
