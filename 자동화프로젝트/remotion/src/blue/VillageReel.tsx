@@ -400,6 +400,42 @@ const CloudBand: React.FC<{ f: number }> = ({ f }) => (
   </div>
 );
 
+// 정면 풍경(시선을 내리기 전): 하늘, 해, 구름, 새, 먼 산 — 글자 자리(위 640px) 아래에만 둔다
+const TILT_PX = 1940;
+const TILT_START = Math.round(1.25 * 30); // "아래" 직전
+const tiltAt = (f: number) => ramp(f, TILT_START, 28, Easing.bezier(0.55, 0, 0.25, 1));
+const SkyAhead: React.FC<{ f: number }> = ({ f }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+    <rect x={0} y={0} width={1080} height={1920} fill={P.paperHi} />
+    <circle cx={800} cy={860 + Math.sin(f / 50) * 4} r={90} fill={P.b100} />
+    <circle cx={800} cy={860 + Math.sin(f / 50) * 4} r={62} fill={P.b200} />
+    {[
+      { x: 180, y: 820, s: 1.2 },
+      { x: 560, y: 1000, s: 0.9 },
+      { x: 960, y: 1120, s: 1.1 },
+      { x: 300, y: 1200, s: 0.8 },
+    ].map((c, i) => (
+      <g key={i} transform={`translate(${((c.x + f * (0.6 + i * 0.25)) % 1400) - 160} ${c.y + Math.sin(f / 45 + i) * 3}) scale(${c.s})`}>
+        <ellipse cx={0} cy={0} rx={110} ry={34} fill={P.white} />
+        <circle cx={-36} cy={-18} r={38} fill={P.white} />
+        <circle cx={26} cy={-26} r={46} fill={P.white} />
+      </g>
+    ))}
+    {[0, 1, 2].map((i) => {
+      const bx = 160 + i * 70 + f * 1.6;
+      const by = 980 - i * 30 + Math.sin(f / 12 + i) * 8;
+      const w = Math.sin(f * 0.5 + i * 1.3) * 10;
+      return <path key={i} d={`M${bx - 18},${by - w} Q${bx - 8},${by - 6} ${bx},${by} Q${bx + 8},${by - 6} ${bx + 18},${by - w}`} stroke={P.b600} strokeWidth={5} fill="none" strokeLinecap="round" />;
+    })}
+    <path d={`M-40,1920 L-40,1480 Q180,${1380 + Math.sin(f / 80) * 4} 420,1450 Q700,1330 1120,1440 L1120,1920 Z`} fill={P.b200} />
+    <path d="M-40,1920 L-40,1600 Q260,1530 560,1590 Q840,1520 1120,1580 L1120,1920 Z" fill={P.b100} />
+    {/* 멀리 보이는 마을 지붕 — 저 아래가 플루 마을 */}
+    {[380, 450, 520, 600, 670].map((x, i) => (
+      <path key={i} d={`M${x - 26},1600 L${x},${1572 - (i % 2) * 10} L${x + 26},1600 Z`} fill={P.b600} opacity={0.7} />
+    ))}
+  </svg>
+);
+
 // ─────────────────────────────────────────────────────────────
 // 소품: 동전, 신문, 작은 화면
 // ─────────────────────────────────────────────────────────────
@@ -412,6 +448,8 @@ const CoinS: React.FC<{ x: number; y: number; r?: number; s?: number }> = ({ x, 
 
 export const VillageReel: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm = "trust/bgm_village.mp3" }) => {
   const f = useCurrentFrame();
+  const tilt = tiltAt(f);
+  const tiltBlur = Math.abs(tiltAt(f + 1) - tiltAt(f - 1)) * TILT_PX * 0.12;
   const cam = camAt(f);
   const z = cam.z * (1 + Math.sin(f / 131) * 0.005);
   const cx = cam.x + Math.sin(f / 97) * 1.5;
@@ -456,6 +494,20 @@ export const VillageReel: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm =
 
   return (
     <AbsoluteFill style={{ background: P.paper, overflow: "hidden" }}>
+      {/* 시선 내리기: 정면(하늘·지평선)을 보다가 "아래 좀 보실래요?"에 아래로 고개를 숙인다 */}
+      <svg width={0} height={0} style={{ position: "absolute" }}>
+        <defs>
+          <filter id="tiltBlur" x="0%" y="-10%" width="100%" height="120%">
+            <feGaussianBlur stdDeviation={`0 ${tiltBlur}`} />
+          </filter>
+        </defs>
+      </svg>
+      {tilt < 1 ? (
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transform: `translateY(${-tilt * TILT_PX}px) scale(${1 + 0.03 * (1 - tilt)})`, filter: tiltBlur > 0.5 ? "url(#tiltBlur)" : undefined }}>
+          <SkyAhead f={f} />
+        </div>
+      ) : null}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, overflow: "hidden", transform: `translateY(${(1 - tilt) * TILT_PX}px)`, filter: tiltBlur > 0.5 ? "url(#tiltBlur)" : undefined }}>
       <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(540px, 1270px) scale(${z}) translate(${-cx}px, ${-cy}px)` }}>
         <svg width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", filter: dof > 0.3 ? `blur(${dof / z}px)` : undefined }}>
           <Buildings f={f} priceUp={priceUp} boardS={boardS} paperIn={paperT} />
@@ -578,6 +630,7 @@ export const VillageReel: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm =
           </svg>
         ) : null}
       </div>
+      </div>
       <CloudBand f={f} />
       {VILLAGE_BEATS.filter((b) => b.lines.length).map((b) => (
         <Kinetic key={b.id} beat={b} start={STARTS[b.id]} speak={b.speak ?? 0.72} />
@@ -606,6 +659,7 @@ const Sounds: React.FC<{ vo?: string; bgm?: string }> = ({ vo, bgm }) => {
     <>
       {bgm ? <Audio src={staticFile(bgm)} volume={(fr) => interpolate(fr, [0, 10, VILLAGE_DURATION - 45, VILLAGE_DURATION - 1], [0, base, base, 0], cl)} /> : null}
       {vo ? <Audio src={staticFile(vo)} /> : null}
+      <Sfx at={TILT_START - 2} src="sfx/whoosh-low.wav" v={0.4} />
       <Sfx at={T.n3 - 4} src="sfx/pop.wav" v={0.45} />
       <Sfx at={T.n3 - 2} src="sfx/sparkle.wav" v={0.3} />
       <Sfx at={T.n4 - 6} src="sfx/whoosh-low.wav" v={0.3} />
