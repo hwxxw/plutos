@@ -352,3 +352,85 @@ def composite_cmd(out_dir, paper_png, out_mp4, fps=30, size=(1080, 1920), paper=
         f"[s][p]blend=all_mode=multiply:all_opacity={paper},format=yuv420p",
         "-shortest", "-c:v", "libx264", "-crf", "16", "-r", str(fps), out_mp4,
     ]
+
+
+# ── 마을 세트용 추가 도구 ────────────────────────────────────
+def look_at(cam, target):
+    d = Vector(target) - cam.location
+    cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+
+
+def text3d(name, body, size, loc, color, font_path, rot=(math.pi / 2, 0, 0), depth=0.02):
+    cu = bpy.data.curves.new(name, "FONT")
+    cu.body = body
+    cu.font = bpy.data.fonts.load(font_path, check_existing=True)
+    cu.size = size
+    cu.align_x = "CENTER"
+    cu.align_y = "CENTER"
+    cu.extrude = depth
+    o = link(bpy.data.objects.new(name, cu))
+    o.data.materials.append(flat(color))
+    o.location = loc
+    o.rotation_euler = rot
+    o.lineart.usage = "EXCLUDE"
+    return o
+
+
+def gable(name, w, d, h, loc, m, rot_z=0.0):
+    """박공지붕(삼각 기둥): 폭 w(x), 깊이 d(y), 높이 h. loc = 지붕 밑면 가운데."""
+    bm = bmesh.new()
+    pts = [(-w / 2, 0), (w / 2, 0), (0, h)]
+    front = [bm.verts.new((x, -d / 2, z)) for x, z in pts]
+    back = [bm.verts.new((x, d / 2, z)) for x, z in pts]
+    bm.faces.new(front[::-1])
+    bm.faces.new(back)
+    for i in range(3):
+        j = (i + 1) % 3
+        bm.faces.new((front[i], front[j], back[j], back[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = _obj(name, bm, m)
+    o.location = loc
+    o.rotation_euler = (0, 0, rot_z)
+    return o
+
+
+def cutout(name, png, height, loc, cam, full_track=True):
+    """한 장짜리 2D 그림(투명 PNG)을 세운다. full_track=True 면 어느 각도에서도 카메라를 정면으로 본다."""
+    img = bpy.data.images.load(png, check_existing=True)
+    w = height * img.size[0] / img.size[1]
+    bm = bmesh.new()
+    for x, z in ((-w / 2, 0), (w / 2, 0), (w / 2, height), (-w / 2, height)):
+        bm.verts.new((x, 0, z))
+    f = bm.faces.new(bm.verts)
+    uv = bm.loops.layers.uv.new()
+    for lp, (u, v) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lp[uv].uv = (u, v)
+    m = bpy.data.materials.new(name + "_m")
+    m.use_nodes = True
+    m.surface_render_method = "DITHERED"
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(n)
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = img
+    em = nt.nodes.new("ShaderNodeEmission")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    cut = nt.nodes.new("ShaderNodeMath")
+    cut.operation = "GREATER_THAN"
+    cut.inputs[1].default_value = 0.5
+    nt.links.new(tx.outputs["Color"], em.inputs[0])
+    nt.links.new(tx.outputs["Alpha"], cut.inputs[0])
+    nt.links.new(cut.outputs[0], mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs[0])
+    o = _obj(name, bm, m, lineart=False)
+    o.location = loc
+    c = o.constraints.new("DAMPED_TRACK" if full_track else "LOCKED_TRACK")
+    c.target = cam
+    c.track_axis = "TRACK_NEGATIVE_Y"
+    if not full_track:
+        c.lock_axis = "LOCK_Z"
+    return o

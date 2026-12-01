@@ -79,3 +79,20 @@ export const FluArmsAnim: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+// 블렌더 세트에 세울 마을 플루 한 장(투명 배경)
+export const FluPose: React.FC<{ color?: "blue" | "sky" | "steel" | "indigo" | "navy"; pose?: number; turn?: number }> = ({ color = "blue", pose = 0, turn = 0 }) => {
+  const P2: Record<number, Partial<React.ComponentProps<typeof Mascot>>> = {
+    0: {},
+    1: { wave: 1, happy: 1 },
+    2: { armUp: 1, armLUp: 1, wide: 1 },
+    3: { handR: { x: 0.12, y: -0.3 }, handL: { x: 0.12, y: -0.3 } },
+    4: { handR: { x: 0.95, y: 0.3 }, look: { x: 1, y: -0.2 } },
+    5: { happy: 1, handR: { x: 0.5, y: 0.6 }, handL: { x: 0.5, y: 0.6 } },
+  };
+  return (
+    <AbsoluteFill>
+      <Mascot x={400} y={780} h={700} seed={pose + 3} color={color} turn={turn} shadow={false} {...P2[pose]} />
+    </AbsoluteFill>
+  );
+};
