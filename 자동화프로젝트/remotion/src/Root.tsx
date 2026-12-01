@@ -18,7 +18,7 @@ import { VillageReel, VILLAGE_DURATION } from "./blue/VillageReel";
 import { LongForm, LONG_DURATION } from "./long/LongForm";
 import { FluSample } from "./flu/FluSample";
 import { OilReel, OIL_TOTAL } from "./flu/OilReel";
-import { FluTurn } from "./flu/FluTurn";
+import { FluArms, FluArmsAnim, FluSprite, FluTurn } from "./flu/FluTurn";
 import { FableReel, FB_DURATION } from "./blue/FableReel";
 import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
 
@@ -228,6 +228,9 @@ export const RemotionRoot: React.FC = () => {
     <Composition id="FluSampleC" component={FluSample} fps={FPS} width={1080} height={1920} durationInFrames={120} defaultProps={{ look: "C" as const }} />
     <Composition id="FluOil" component={OilReel} fps={FPS} width={1080} height={1920} durationInFrames={OIL_TOTAL} defaultProps={{}} />
     <Composition id="FluTurn" component={FluTurn} fps={FPS} width={1080} height={1920} durationInFrames={180} defaultProps={{}} />
+    <Composition id="FluSprite" component={FluSprite} fps={FPS} width={800} height={800} durationInFrames={120} defaultProps={{}} />
+    <Composition id="FluArms" component={FluArms} fps={FPS} width={1080} height={1920} durationInFrames={315} defaultProps={{}} />
+    <Composition id="FluArmsAnim" component={FluArmsAnim} fps={FPS} width={1080} height={1920} durationInFrames={280} defaultProps={{}} />
     </>
   );
 };

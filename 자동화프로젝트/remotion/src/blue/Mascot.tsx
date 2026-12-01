@@ -78,6 +78,10 @@ export type MascotPose = {
   sash?: string; // 어깨띠 글자 (예: 시장)
   // 몸 돌리기(2D): -1 왼쪽 옆모습 … 0 정면 … 1 오른쪽 옆모습. 눈·입이 몸 둘레를 따라 돌아가고 먼 쪽은 몸 뒤로 숨는다.
   turn?: number;
+  // 팔 직접 조종(고무호스 팔): 어깨 기준, 팔 길이 단위. x = 바깥쪽(+), y = 위(+). 예) {x:0.3,y:0.9} 번쩍
+  handR?: { x: number; y: number };
+  handL?: { x: number; y: number };
+  rigArms?: boolean; // 예전 통짜 팔 그림 사용
 };
 
 // 귀 위치(캔버스 좌표, 각도)
@@ -138,6 +142,71 @@ const TAIL_SLICES = 30;
 const tailWeight = (y: number) => Math.pow(clamp((TAIL_CUT - y) / TAIL_CUT), 1.6);
 
 // 이동 속도를 목표로 하는 감쇠 스프링(과거 프레임을 다시 계산해 결정적으로 구한다)
+// ── 고무호스 팔: 어깨 → (팔꿈치) → 손을 한 곡선으로. 손 목표만 주면 2관절 IK 로 팔꿈치가 알아서 굽는다 ──
+type V2 = { x: number; y: number };
+const HOSE_L = 215; // 원래 팔 길이 수준. 절대 늘어나지 않는다 // 팔 길이(캔버스 px)
+const SHOULDER = { R: { x: 858, y: 700 }, L: { x: 198, y: 772 } };
+const HoseArm: React.FC<{ S: V2; H: V2; out: number; color: string }> = ({ S, H, out, color }) => {
+  let dx = H.x - S.x;
+  let dy = H.y - S.y;
+  let d = Math.hypot(dx, dy) || 1;
+  const maxD = HOSE_L * 0.98; // 닿지 않으면 곧게 편 채 멈춘다(늘어남 없음)
+  if (d > maxD) {
+    dx *= maxD / d;
+    dy *= maxD / d;
+    d = maxD;
+  }
+  const Hx = S.x + dx;
+  const Hy = S.y + dy;
+  const ux = dx / d;
+  const uy = dy / d;
+  // 팔꿈치: 두 마디(각 L/2) IK. 바깥·아래쪽으로 굽는다
+  const a = HOSE_L / 2;
+  const hgt = d < HOSE_L ? Math.sqrt(Math.max(0, a * a - (d / 2) * (d / 2))) : 0;
+  let px = -uy;
+  let py = ux;
+  if (px * out + py * 0.6 < 0) {
+    px = -px;
+    py = -py;
+  }
+  const mx = (S.x + Hx) / 2;
+  const my = (S.y + Hy) / 2;
+  const Ex = mx + px * hgt * 0.85;
+  const Ey = my + py * hgt * 0.85;
+  const Cx = 2 * Ex - mx;
+  const Cy = 2 * Ey - my;
+  // 굵기가 줄어드는 관(어깨 66 → 손목 48)
+  const N = 18;
+  const left: string[] = [];
+  const right: string[] = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const bx = (1 - t) * (1 - t) * S.x + 2 * (1 - t) * t * Cx + t * t * Hx;
+    const by = (1 - t) * (1 - t) * S.y + 2 * (1 - t) * t * Cy + t * t * Hy;
+    const tx = 2 * (1 - t) * (Cx - S.x) + 2 * t * (Hx - Cx);
+    const ty = 2 * (1 - t) * (Cy - S.y) + 2 * t * (Hy - Cy);
+    const tl = Math.hypot(tx, ty) || 1;
+    const nx = -ty / tl;
+    const ny = tx / tl;
+    const w = (118 + (88 - 118) * t) / 2;
+    left.push(`${bx + nx * w},${by + ny * w}`);
+    right.unshift(`${bx - nx * w},${by - ny * w}`);
+  }
+  // 손: 손가락 없는 둥근 손 (팔 방향으로 살짝 길쭉)
+  const ex = Hx - Cx;
+  const ey = Hy - Cy;
+  const el = Math.hypot(ex, ey) || 1;
+  const fx = ex / el;
+  const fy = ey / el;
+  return (
+    <g>
+      <circle cx={S.x} cy={S.y} r={59} fill={color} />
+      <polygon points={[...left, ...right].join(" ")} fill={color} />
+      <ellipse cx={0} cy={0} rx={66} ry={58} fill={color} transform={`translate(${Hx + fx * 18} ${Hy + fy * 18}) rotate(${(Math.atan2(fy, fx) * 180) / Math.PI})`} />
+    </g>
+  );
+};
+
 const tailSpring = (f: number, motion: (fr: number) => { x: number; y: number }, s: number) => {
   const N = 70;
   const w = 0.3;
@@ -285,6 +354,9 @@ export const Mascot: React.FC<MascotPose> = ({
   sash,
   hat = false,
   turn = 0,
+  handR,
+  handL,
+  rigArms = false,
 }) => {
   const f = useCurrentFrame();
   const s = h / BODY_H;
@@ -307,7 +379,7 @@ export const Mascot: React.FC<MascotPose> = ({
     const th0 = Math.asin(Math.max(-1, Math.min(1, (cx - 527) / rad)));
     const a = th0 + TH;
     const c = Math.cos(a);
-    return { dx: 527 + rad * Math.sin(a) - cx, k: Math.max(0, c), vis: c > 0.12 ? Math.min(1, (c - 0.12) / 0.15) : 0 };
+    return { dx: 527 + rad * Math.sin(a) - cx, k: Math.max(0, c), vis: c > 0.2 ? Math.min(1, (c - 0.2) / 0.12) : 0 };
   };
   const bodyMask = staticFile(`character/rig/${color}/body.png`);
   const masked: React.CSSProperties = {
@@ -341,6 +413,36 @@ export const Mascot: React.FC<MascotPose> = ({
   const armRrot = wig(f, seed + 3, 0.02) * 5 + wave * (Math.sin(f * 0.5) * 20 - 4) - armUp * (38 + Math.sin(f * 0.4) * 6);
   const armLrot = wig(f, seed + 7, 0.02) * 5 + walk * Math.sin(walkPh) * 10 + armLUp * (48 + Math.sin(f * 0.4 + 1) * 6);
   const legLlift = walk * Math.max(0, Math.sin(walkPh)) * 26;
+  // ── 고무호스 팔 목표 ──
+  const useHose = !rigArms && outfit !== "hoodie";
+  const mixP = (p: V2, q: V2, k: number) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
+  const idleR = { x: 0.55 + Math.sin(f / 47 + seed) * 0.03, y: 0.28 + Math.sin(f / 61 + seed * 2) * 0.04 };
+  const idleL = { x: 0.46 + Math.sin(f / 53 + seed * 3) * 0.03, y: -0.32 + Math.sin(f / 58 + seed) * 0.04 };
+  let tgR = mixP(idleR, { x: 0.3, y: 0.95 }, Math.max(armUp, wave));
+  if (wave > 0) tgR = { x: tgR.x + Math.sin(f * 0.3 + seed) * 0.24 * wave, y: tgR.y - Math.abs(Math.cos(f * 0.3 + seed)) * 0.08 * wave };
+  let tgL = mixP(idleL, { x: 0.3, y: 0.95 }, armLUp);
+  if (walk > 0) {
+    tgR = { x: tgR.x + Math.sin(walkPh) * 0.1 * walk, y: tgR.y - Math.sin(walkPh) * 0.16 * walk };
+    tgL = { x: tgL.x - Math.sin(walkPh) * 0.1 * walk, y: tgL.y + Math.sin(walkPh) * 0.16 * walk };
+  }
+  if (handR) tgR = handR;
+  if (handL) tgL = handL;
+  // 몸이 움직이면 손이 살짝 늦게 따라온다(반동)
+  let lagX = 0;
+  let lagY = 0;
+  if (motion) {
+    const a0 = motion(f);
+    const a1 = motion(f - 6);
+    lagX = Math.max(-70, Math.min(70, (-(a0.x - a1.x) / s / 6) * 5));
+    lagY = Math.max(-70, Math.min(70, (-(a0.y - a1.y) / s / 6) * 5));
+  }
+  const SR = { x: SHOULDER.R.x + armRdx, y: SHOULDER.R.y };
+  const SL = { x: SHOULDER.L.x + armLdx, y: SHOULDER.L.y };
+  const HR = { x: SR.x + tgR.x * HOSE_L + lagX, y: SR.y - tgR.y * HOSE_L + lagY };
+  const HL = { x: SL.x - tgL.x * HOSE_L + lagX, y: SL.y - tgL.y * HOSE_L + lagY };
+  const farArm = tn > 0.3 ? "L" : tn < -0.3 ? "R" : "";
+  const hose = (side: "L" | "R") =>
+    side === "R" ? <HoseArm key="R" S={SR} H={HR} out={1} color={cast.body} /> : <HoseArm key="L" S={SL} H={HL} out={-1} color={cast.body} />;
   const legRlift = walk * Math.max(0, -Math.sin(walkPh)) * 26;
 
   const layer = (name: string, extra?: React.CSSProperties) => (
@@ -403,10 +505,14 @@ export const Mascot: React.FC<MascotPose> = ({
             <Img src={staticFile("character/rig/outfit/hoodie_armR.png")} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...rotAt(PIV.armR, armRrot) }} />
           </>
         ) : (
-          <>
-            {layer("armL", rotAt(PIV.armL, armLrot, 0, armLdx))}
-            {layer("armR", rotAt(PIV.armR, armRrot, 0, armRdx))}
-          </>
+          useHose ? (
+            farArm ? <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>{hose(farArm)}</svg> : null
+          ) : (
+            <>
+              {layer("armL", rotAt(PIV.armL, armLrot, 0, armLdx))}
+              {layer("armR", rotAt(PIV.armR, armRrot, 0, armRdx))}
+            </>
+          )
         )}
         {layer("joints")}
         {costume ? (
@@ -497,6 +603,11 @@ export const Mascot: React.FC<MascotPose> = ({
               <circle cx={527} cy={985} r={24} fill={P.b200} />
               <rect x={487} y={1020} width={80} height={10} rx={5} fill={P.b300} />
             </g>
+          </svg>
+        ) : null}
+        {useHose ? (
+          <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            {(["L", "R"] as const).filter((sd) => sd !== farArm).map((sd) => hose(sd))}
           </svg>
         ) : null}
         <div style={masked}>
