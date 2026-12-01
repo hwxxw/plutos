@@ -201,7 +201,7 @@ export const RemotionRoot: React.FC = () => {
       width={1080}
       height={1920}
       durationInFrames={VILLAGE_DURATION}
-      defaultProps={{ bgm: "trust/bgm_village.mp3" } as { vo?: string; bgm?: string }}
+      defaultProps={{ vo: "vo/village_vo.wav", bgm: "trust/bgm_village.mp3" } as { vo?: string; bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
