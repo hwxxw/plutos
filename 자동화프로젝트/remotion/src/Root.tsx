@@ -25,6 +25,7 @@ import { FableReel, FB_DURATION } from "./blue/FableReel";
 import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
 import { Ep01, EP01_DURATION } from "./ep01/Ep01";
 import { Ep02, EP02_DURATION } from "./ep01/Ep02";
+import { Ep03, EP03_DURATION } from "./ep01/Ep03";
 
 const FPS = 30;
 
@@ -149,6 +150,14 @@ export const RemotionRoot: React.FC = () => {
         await fontsLoaded;
         return {};
       }}
+    />
+    <Composition
+      id="Ep03"
+      component={Ep03}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={EP03_DURATION}
     />
     <Composition
       id="Ep02"
