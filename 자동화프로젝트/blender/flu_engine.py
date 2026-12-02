@@ -398,7 +398,12 @@ class Plu:
             bl = 0.1
         for i, e in enumerate(self.eyes):
             far = (i == 0 and turn > 0) or (i == 1 and turn < 0)
-            sxk = max(0.0, 1 - abs(turn) * (1.05 if far else 0.3))
+            if far:
+                # 먼 쪽 눈: 납작해지다가 실선처럼 남기 전에 깔끔하게 사라진다 (깨짐 방지)
+                sxk = max(0.0, 1 - abs(turn) * 1.6)
+                sxk = sxk if sxk >= 0.35 else 0.0
+            else:
+                sxk = max(0.0, 1 - abs(turn) * 0.3)
             e.scale = (sxk * (1 + wide * 0.12), bl * (1 + wide * 0.12), 1)
             e.keyframe_insert("scale", frame=f)
             rx, ry = EYES[i][2], EYES[i][3]
@@ -416,8 +421,15 @@ class Plu:
         o = 1.0 if mood == "o" else 0.001
         self.omouth.scale = (o, o, 1)
         self.omouth.keyframe_insert("scale", frame=f)
-        self.mouth.location = (C(530, 735)[0] + turn * 30, C(530, 735)[1], 0.01)
+        # 입: 몸을 돌리면 옆으로 좁아지고, 몸 윤곽 안에서만 움직인다 (깨짐 방지)
+        msx = 1 - 0.35 * abs(turn)
+        L_, R_ = body_span(735)
+        half = 150 * msx
+        mx = min(max(C(530, 735)[0] + turn * 40, (L_ - AX) + half + 20), (R_ - AX) - half - 20)
+        self.mouth.location = (mx, C(530, 735)[1], 0.01)
         self.mouth.keyframe_insert("location", frame=f)
+        self.mouth.scale = (msx, 1, 1)
+        self.mouth.keyframe_insert("scale", frame=f)
         # 팔: 기본은 두 팔 쭉 내림
         R = handR or (0.42 + math.sin(t * 0.9) * 0.02, -0.8)
         L = handL or (0.42 + math.sin(t * 0.8 + 1) * 0.02, -0.8)

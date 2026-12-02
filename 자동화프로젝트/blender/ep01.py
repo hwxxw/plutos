@@ -201,7 +201,7 @@ def S1(f0, f1):
     cast = ["sky", "blue", "indigo", "steel", "navy"]
     plus = []
     for i, x in enumerate([120, 330, 540, 750, 960]):
-        h = 250 + (i % 2) * 20
+        h = 238 + (i % 2) * 14
         plus.append((E.Plu(f"p{i}", x, 1640, h, cast[i], z=1.0 + i * 0.01, seed=i), x, h))
     title_sub = E.text("sub", "모든 플루의 통장에", 64, 540, 380, P["ink"], 2.0)
     E.pop_in(title_sub, F(1.34), 9)
@@ -273,10 +273,10 @@ def S3(f0, f1):
     house("rhouse", 1270, 1190, 150, P["b100"], P["b600"], z=0.12)
     tag("sign_home", "부동산", 54, 1270, 720, P["ink"], P["white"], F(10.42))
     cast = ["blue", "sky", "steel", "indigo", "navy", "sky"]
-    walkers = [(40, 1490, 240, 0), (360, 1560, 260, 8), (-130, 1690, 300, 4), (200, 1800, 330, 14)]
+    walkers = [(-200, 1660, 260, 0), (40, 1660, 260, 0), (280, 1660, 260, 0), (520, 1660, 260, 0)]
     for i, (x0, y, h, d) in enumerate(walkers):
         p = E.Plu(f"w{i}", x0, y, h, cast[i], z=1.0 + y / 2000, seed=i + 3)
-        x1 = x0 + 430 + (i % 2) * 40
+        x1 = x0 + 400
 
         def fn(f, x0=x0, x1=x1, d=d, i=i):
             t = env(f, f0 + d, (f1 - f0) * 0.95)
@@ -290,11 +290,11 @@ def S3(f0, f1):
 def S4(f0, f1):
     """갈등 1: 자동차 한 대에 몰려든 플루들 (차에서 줌아웃)."""
     sc, cam = E.setup(f1 + 1, bg=P["paper"])
-    ground(1050, P["b100"])
+    ground(880, P["b100"])
     car("car", 540, 1300, 540, z=0.8)
     E.circle("carsh", 540, 1305, 280, P["b200"], z=0.7, ry=26)
-    ring = [(230, 1090, 230, 0.6), (420, 1060, 220, 0.5), (660, 1060, 220, 0.5), (850, 1090, 230, 0.6),
-            (80, 1360, 260, 1.0), (1000, 1360, 260, 1.0), (170, 1640, 290, 1.5), (420, 1700, 310, 1.6), (680, 1700, 310, 1.6), (930, 1640, 290, 1.5)]
+    ring = [(230, 930, 230, 0.6), (420, 905, 220, 0.5), (660, 905, 220, 0.5), (850, 930, 230, 0.6),
+            (80, 1360, 260, 1.0), (1000, 1360, 260, 1.0), (150, 1700, 280, 1.5), (410, 1720, 300, 1.6), (670, 1720, 300, 1.6), (930, 1700, 280, 1.5)]
     cast = ["blue", "sky", "indigo", "steel", "navy"]
     for i, (x, y, h, z) in enumerate(ring):
         p = E.Plu(f"c{i}", x, y, h, cast[i % 5], z=z + i * 0.001, seed=i + 7)
@@ -303,13 +303,13 @@ def S4(f0, f1):
 
         def fn(f, x=x, sx=sx, toward=toward, i=i):
             t = env(f, f0, 26 + i * 2)
-            jost = math.sin(f * 0.5 + i) * 6
+            jost = math.sin(f * 0.5 + i) * 4
             return dict(x=lerp(sx, x, t) + jost, turn=0.55 * toward, look=(0.7 * toward, -0.2), mood="o" if f >= F(13.42) else "smile",
                         wide=env(f, F(13.42), 6), walk=0.6 * (1 - t), hop=bump(f, F(13.42) + (i % 4) * 2, 10) * 22)
         E.animate(p, f0, f1, fn)
         if i in (1, 3, 7):
             bubble_q(f"q{i}", x + 0.23 * h * (1 if i != 7 else -1), y - h - 40, F(13.42) + i, size=90)
-    cam_move(cam, [(f0, 540, 1230, 1100), (F(13.2), 540, 1180, 1920), (f1, 540, 1180, 1960)])
+    cam_move(cam, [(f0, 540, 1230, 1100), (F(13.2), 540, 1240, 1960), (f1, 540, 1240, 2000)])
     return sc
 
 
@@ -364,7 +364,7 @@ def S6(f0, f1):
             part(ar, f"ar{k}_s", [(-14, 0), (14, 0), (14, 40), (-14, 40)], P["b600"], 0)
             visible(ar, t, until, 7)
     cast = ["blue", "steel", "sky", "indigo", "navy"]
-    crowd = [(170, 1520, 300, 1.3), (540, 1500, 300, 1.31), (910, 1520, 300, 1.32), (355, 1820, 360, 1.6), (725, 1820, 360, 1.61)]
+    crowd = [(170, 1430, 270, 1.3), (540, 1430, 270, 1.31), (910, 1430, 270, 1.32), (330, 1840, 340, 1.6), (750, 1840, 340, 1.61)]
     for i, (x, y, h, z) in enumerate(crowd):
         p = E.Plu(f"b{i}", x, y, h, cast[i], z=z, seed=i + 11)
         side = "R" if x < 540 else "L"
@@ -376,12 +376,12 @@ def S6(f0, f1):
         def fn(f, fr=fr, side=side, tn=tn, i=i):
             up = env(f, fr, 8)
             shake = math.sin(f * 0.9 + i) * 0.05 * up
-            hr = (0.3 + shake, -0.85 + 1.8 * up) if side == "R" else None
-            hl = (0.3 - shake, -0.85 + 1.8 * up) if side == "L" else None
+            hr = (0.42 + 0.58 * up, -0.85 + 0.95 * up + shake) if side == "R" else None
+            hl = (0.42 + 0.58 * up, -0.85 + 0.95 * up - shake) if side == "L" else None
             return dict(handR=hr, handL=hl, turn=tn, look=(0.2 * (1 if tn < 0 else -1) * -1, -0.9), mood="o" if f > F(24.16) else "smile",
                         wide=env(f, F(24.16), 6), hop=bump(f, fr, 12) * 30 + bump(f, F(25.24) + i * 2, 10) * 26)
         E.animate(p, f0, f1, fn)
-    cam_move(cam, [(f0, 540, 1000, 1960), (F(24.0), 540, 940, 1800), (f1, 540, 880, 1640)])
+    cam_move(cam, [(f0, 540, 1000, 1980), (F(24.0), 540, 980, 1900), (f1, 540, 960, 1840)])
     return sc
 
 
@@ -400,7 +400,7 @@ def S7(f0, f1):
                                            turn=0.2, handR=(0.55, -0.75), handL=(0.5, -0.8), wide=0.0))
     dots = E.text("dots", "…", 90, 360, 1100, P["b700"], 2.2)
     E.pop_in(dots, F(28.3), 10)
-    others = [(130, 1430, 220, "sky"), (680, 1420, 200, "indigo"), (980, 1480, 230, "steel")]
+    others = [(110, 1300, 200, "sky"), (720, 1430, 200, "indigo"), (990, 1500, 220, "steel")]
     for i, (x, y, h, c) in enumerate(others):
         p = E.Plu(f"o{i}", x, y, h, c, z=0.9 + i * 0.01, seed=20 + i)
         E.animate(p, f0, f1, lambda f, i=i: dict(squash=-0.2, mood="frown", look=(0.0, 0.8), tilt=-3 + i * 3, wide=0.0))
