@@ -36,7 +36,7 @@ const SHADOW = "drop-shadow(0 16px 20px rgba(12,27,76,0.30)) drop-shadow(0 2px 3
 const PH = (n: string) => `blue/photos/${n}.png`;
 
 // 카메라: 사진 층만 밀고 당긴다(글자는 고정).
-const Cam: React.FC<{ z?: [number, number]; x?: [number, number]; start?: number; dur: number; children: React.ReactNode }> = ({ z = [1, 1], x = [0, 0], start = 0, dur, children }) => {
+export const Cam: React.FC<{ z?: [number, number]; x?: [number, number]; start?: number; dur: number; children: React.ReactNode }> = ({ z = [1, 1], x = [0, 0], start = 0, dur, children }) => {
   const f = useCurrentFrame();
   const t = ramp(f, start, dur);
   const zz = z[0] + (z[1] - z[0]) * t;
@@ -51,14 +51,14 @@ const KB_DIRS: [number, number][] = [
   [0.6, -0.8],
   [-0.7, -0.5],
 ];
-const kb = (f: number, seed: number) => {
+export const kb = (f: number, seed: number) => {
   const t = clamp(f / 360);
   const [dx, dy] = KB_DIRS[Math.abs(Math.round(seed)) % 4];
   return { z: 1.06 + 0.14 * t, px: dx * 3.2 * t, py: dy * 3.2 * t };
 };
 
 // 사진 카드: 종이 테두리 + 그림자. 안쪽 사진은 켄 번즈, 카드 자체는 아주 느리게 떠다닌다.
-const Card: React.FC<{ src: string; x: number; y: number; w: number; h: number; rot?: number; s?: number; o?: number; seed?: number }> = ({
+export const Card: React.FC<{ src: string; x: number; y: number; w: number; h: number; rot?: number; s?: number; o?: number; seed?: number }> = ({
   src,
   x,
   y,
@@ -175,12 +175,12 @@ const Strips: React.FC<{ src: string; x: number; y: number; w: number; h: number
 };
 
 // 효과음 한 번(장면 안 로컬 프레임).
-const Sfx: React.FC<{ at: number; src: string; v?: number }> = ({ at, src, v = 1 }) => (
+export const Sfx: React.FC<{ at: number; src: string; v?: number }> = ({ at, src, v = 1 }) => (
   <Sequence from={Math.max(0, Math.round(at))} durationInFrames={120} layout="none">
     <Audio src={staticFile(src)} volume={v} />
   </Sequence>
 );
-const FX = {
+export const FX = {
   click: "sfx/u_8g40a9z0la-click-234708.mp3",
   mouse: "sfx/matthewvakaliuk73627-mouse-click-290204.mp3",
   pop: "sfx/slodkabonanza-pop-sound-effect-197846.mp3",

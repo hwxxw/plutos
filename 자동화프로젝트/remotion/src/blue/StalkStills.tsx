@@ -10,8 +10,8 @@ import { P } from "./theme";
 // 실제 인물·학교 사진은 쓰지 않는다. 사진은 모두 퍼블릭 도메인 또는 CC0 (public/blue/photos/CREDITS.md).
 export const STALK_COUNT = 10;
 
-const SHADOW = "drop-shadow(0 16px 20px rgba(12,27,76,0.30)) drop-shadow(0 2px 3px rgba(12,27,76,0.2))";
-const PH = (n: string) => `blue/photos/stalk/${n}.png`;
+export const SHADOW = "drop-shadow(0 16px 20px rgba(12,27,76,0.30)) drop-shadow(0 2px 3px rgba(12,27,76,0.2))";
+export const PH = (n: string) => `blue/photos/stalk/${n}.png`;
 
 // 대본 문장을 다 나온 상태로 고정한다.
 const K = (lines: KLine[], top = 230) => <Kinetic beat={{ id: "k", dur: 1000, lines }} start={-200} top={top} speak={0.05} />;
@@ -24,7 +24,7 @@ const Card: React.FC<{ src: string; x: number; y: number; w: number; h: number; 
   </div>
 );
 
-const Label: React.FC<{ x: number; y: number; text: string; dark?: boolean; size?: number; rot?: number }> = ({ x, y, text, dark = true, size = 42, rot = 0 }) => (
+export const Label: React.FC<{ x: number; y: number; text: string; dark?: boolean; size?: number; rot?: number }> = ({ x, y, text, dark = true, size = 42, rot = 0 }) => (
   <div
     style={{
       position: "absolute",
@@ -46,8 +46,8 @@ const Label: React.FC<{ x: number; y: number; text: string; dark?: boolean; size
   </div>
 );
 
-const Note: React.FC<{ y: number; text: string; color?: string }> = ({ y, text, color = P.inkSoft }) => (
-  <div style={{ position: "absolute", left: 0, width: 1080, top: y, textAlign: "center", fontFamily: FONT_FAMILY, fontWeight: 600, fontSize: 30, color }}>{text}</div>
+export const Note: React.FC<{ y: number; text: string; color?: string; o?: number }> = ({ y, text, color = P.inkSoft, o = 1 }) => (
+  <div style={{ position: "absolute", left: 0, width: 1080, top: y, opacity: o, textAlign: "center", fontFamily: FONT_FAMILY, fontWeight: 600, fontSize: 30, color }}>{text}</div>
 );
 
 // ── 0. 표지 ──
@@ -83,7 +83,7 @@ const S1: React.FC = () => (
 );
 
 // 2026년 11월 달력(일요일 시작): 23일 파면, 30일 사건 — 같은 열, 정확히 일주일.
-const Calendar: React.FC = () => {
+export const Calendar: React.FC<{ k?: number }> = ({ k = 1 }) => {
   const X = 90, Y = 840, W = 820, CW = (W - 60) / 7, CH = 112, TOP = 150;
   const GRID = TOP + 60 + 5 * CH;
   const days = ["일", "월", "화", "수", "목", "금", "토"];
@@ -93,6 +93,7 @@ const Calendar: React.FC = () => {
   };
   const a = cell(23), b = cell(30);
   const bx = a.cx - 64;
+  const k1 = Math.min(1, Math.max(0, k * 3)), k2 = Math.min(1, Math.max(0, k * 3 - 1)), k3 = Math.min(1, Math.max(0, k * 3 - 2));
   return (
     <>
       <div style={{ position: "absolute", left: X, top: Y, width: W, height: GRID + 110, background: P.paperHi, borderRadius: 24, filter: SHADOW }} />
@@ -112,19 +113,21 @@ const Calendar: React.FC = () => {
         return (
           <React.Fragment key={d}>
             {hot || mark ? (
-              <div style={{ position: "absolute", left: c.cx - 44, top: c.cy - 44, width: 88, height: 88, borderRadius: 44, background: hot ? P.ink : "transparent", border: hot ? "none" : `7px solid ${P.b600}`, boxSizing: "border-box" }} />
+              <div style={{ position: "absolute", left: c.cx - 44, top: c.cy - 44, width: 88, height: 88, borderRadius: 44, background: hot ? P.ink : "transparent", border: hot ? "none" : `7px solid ${P.b600}`, boxSizing: "border-box", opacity: hot ? k3 : k1, transform: `scale(${hot ? 0.6 + 0.4 * k3 : 0.6 + 0.4 * k1})` }} />
             ) : null}
-            <div style={{ position: "absolute", left: c.cx - 50, top: c.cy - 24, width: 100, textAlign: "center", fontFamily: FONT_FAMILY, fontWeight: hot || mark ? 900 : 600, fontSize: 40, lineHeight: "48px", color: hot ? P.white : mark ? P.b600 : P.ink }}>
+            <div style={{ position: "absolute", left: c.cx - 50, top: c.cy - 24, width: 100, textAlign: "center", fontFamily: FONT_FAMILY, fontWeight: hot || mark ? 900 : 600, fontSize: 40, lineHeight: "48px", color: hot && k3 > 0.5 ? P.white : mark && k1 > 0.5 ? P.b600 : P.ink }}>
               {d}
             </div>
           </React.Fragment>
         );
       })}
-      <svg style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, overflow: "visible" }}>
-        <path d={`M${a.cx - 46} ${a.cy + 14} Q ${bx - 8} ${(a.cy + b.cy) / 2} ${b.cx - 50} ${b.cy - 12}`} fill="none" stroke={P.b600} strokeWidth={7} strokeLinecap="round" />
-        <path d={`M${b.cx - 72} ${b.cy - 22} L${b.cx - 50} ${b.cy - 12} L${b.cx - 62} ${b.cy + 8}`} fill="none" stroke={P.b600} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+      <svg style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, overflow: "visible", opacity: k2 > 0 ? 1 : 0 }}>
+        <path pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - k2)} d={`M${a.cx - 46} ${a.cy + 14} Q ${bx - 8} ${(a.cy + b.cy) / 2} ${b.cx - 50} ${b.cy - 12}`} fill="none" stroke={P.b600} strokeWidth={7} strokeLinecap="round" />
+        <path d={`M${b.cx - 72} ${b.cy - 22} L${b.cx - 50} ${b.cy - 12} L${b.cx - 62} ${b.cy + 8}`} fill="none" stroke={P.b600} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={k2 > 0.95 ? 1 : 0} />
       </svg>
-      <Label x={b.cx + 90} y={b.cy - 36} text="파면 7일 만에" size={38} />
+      <div style={{ opacity: k3, transform: `translateX(${(1 - k3) * 30}px)` }}>
+        <Label x={b.cx + 90} y={b.cy - 36} text="파면 7일 만에" size={38} />
+      </div>
       <div style={{ position: "absolute", left: X + 40, top: Y + GRID + 24, display: "flex", gap: 40, alignItems: "center", fontFamily: FONT_FAMILY, fontWeight: 800, fontSize: 32, color: P.ink }}>
         <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ width: 30, height: 30, borderRadius: 15, border: `6px solid ${P.b600}`, boxSizing: "border-box" }} />
@@ -155,8 +158,8 @@ const S2: React.FC = () => (
 );
 
 // ── 3: 타임라인 ──
-const Step: React.FC<{ y: number; date: string; text: string; hot?: boolean }> = ({ y, date, text, hot }) => (
-  <>
+export const Step: React.FC<{ y: number; date: string; text: string; hot?: boolean; k?: number }> = ({ y, date, text, hot, k = 1 }) => (
+  <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5), transform: `translateX(${(1 - k) * -60}px)` }}>
     <div style={{ position: "absolute", left: 128, top: y + 38, width: 44, height: 44, borderRadius: 22, background: hot ? P.b600 : P.paperHi, border: `8px solid ${hot ? P.b600 : P.b400}`, boxSizing: "border-box" }} />
     <div
       style={{
@@ -180,11 +183,11 @@ const Step: React.FC<{ y: number; date: string; text: string; hot?: boolean }> =
       <span style={{ fontWeight: 900, fontSize: 44, color: hot ? P.b300 : P.b600 }}>{date}</span>
       <span style={{ fontWeight: 800, fontSize: 42, color: hot ? P.white : P.ink }}>{text}</span>
     </div>
-  </>
+  </div>
 );
 
-const Envelope: React.FC<{ x: number; y: number; rot: number; s?: number }> = ({ x, y, rot, s = 1 }) => (
-  <div style={{ position: "absolute", left: x, top: y, width: 230 * s, height: 150 * s, transform: `rotate(${rot}deg)`, filter: SHADOW }}>
+export const Envelope: React.FC<{ x: number; y: number; rot: number; s?: number; o?: number }> = ({ x, y, rot, s = 1, o = 1 }) => (
+  <div style={{ position: "absolute", left: x, top: y, width: 230 * s, height: 150 * s, transform: `rotate(${rot}deg)`, opacity: o, filter: SHADOW }}>
     <svg viewBox="0 0 230 150" style={{ width: "100%", height: "100%" }}>
       <rect x={0} y={0} width={230} height={150} rx={8} fill={P.paperHi} />
       <path d="M0 6 L115 88 L230 6" fill="none" stroke={P.b400} strokeWidth={6} strokeLinejoin="round" />
@@ -210,6 +213,34 @@ const S3: React.FC = () => (
   </>
 );
 
+export const Stamp: React.FC<{ x: number; y: number; s?: number; o?: number }> = ({ x, y, s = 1, o = 1 }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      width: 380,
+      height: 380,
+      borderRadius: 190,
+      border: `14px solid ${P.b600}`,
+      boxSizing: "border-box",
+      transform: `rotate(-12deg) scale(${s})`,
+      opacity: o,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      background: "rgba(250,248,243,0.88)",
+      fontFamily: FONT_FAMILY,
+      color: P.b600,
+      boxShadow: "0 10px 24px rgba(12,27,76,0.25)",
+    }}
+  >
+    <div style={{ fontWeight: 900, fontSize: 96, lineHeight: 1 }}>구속</div>
+    <div style={{ fontWeight: 800, fontSize: 40, marginTop: 12 }}>사유: 도주 우려</div>
+  </div>
+);
+
 // ── 4 ──
 const S4: React.FC = () => (
   <>
@@ -219,30 +250,7 @@ const S4: React.FC = () => (
       { t: "발부했습니다.", k: "h" },
     ])}
     <Card src={PH("gavel")} x={80} y={880} w={920} h={690} rot={-1.5} pos="50% 60%" />
-    <div
-      style={{
-        position: "absolute",
-        left: 120,
-        top: 930,
-        width: 380,
-        height: 380,
-        borderRadius: 190,
-        border: `14px solid ${P.b600}`,
-        boxSizing: "border-box",
-        transform: "rotate(-12deg)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "rgba(250,248,243,0.88)",
-        fontFamily: FONT_FAMILY,
-        color: P.b600,
-        boxShadow: "0 10px 24px rgba(12,27,76,0.25)",
-      }}
-    >
-      <div style={{ fontWeight: 900, fontSize: 96, lineHeight: 1 }}>구속</div>
-      <div style={{ fontWeight: 800, fontSize: 40, marginTop: 12 }}>사유: 도주 우려</div>
-    </div>
+    <Stamp x={120} y={930} />
   </>
 );
 
@@ -285,9 +293,11 @@ const S6: React.FC = () => (
 );
 
 // ── 7: 사후 처벌 vs 사전 보호 ──
-const Col: React.FC<{ x: number; head: string; items: string[]; hot?: boolean }> = ({ x, head, items, hot }) => (
+export const Col: React.FC<{ x: number; head: string; items: string[]; hot?: boolean; k?: number }> = ({ x, head, items, hot, k = 1 }) => (
   <div
     style={{
+      opacity: Math.min(1, k * 1.5),
+      transform: `translateY(${(1 - k) * 80}px) scale(${0.92 + 0.08 * k})`,
       position: "absolute",
       left: x,
       top: 880,
