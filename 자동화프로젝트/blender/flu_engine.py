@@ -296,6 +296,10 @@ class Plu:
         arc = [(-120 + 240 * i / 16, -60 * math.sin(math.pi * i / 16)) for i in range(17)]
         self.smile = shape(name + "_smile", arc, P["cream"], 0, parent=self.mouth, local=True, closed=False, fill=False, width=44)
         self.smile.location = (0, 0, 0)
+        # 입 끝을 둥글게: 굵기 반지름의 원을 양 끝에 얹는다 (플루 기준 디자인은 둥근 끝)
+        for ex in (-120, 120):
+            cap = shape(name + f"_cap{ex}", ellipse_pts(0, 0, 22, 22, 32), P["cream"], 0.0, parent=self.smile, local=True)
+            cap.location = (ex, 0, 0)
         self.omouth = shape(name + "_o", ellipse_pts(0, 0, 50, 64), P["ink"], 0.01, parent=self.mouth, local=True)
         self.omouth.location = (0, -20, 0.01)
         # 팔(고무호스): 점 8개 폴리 커브 + 둥근 손
