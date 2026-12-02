@@ -22,6 +22,7 @@ import { JackReel, JACK_DURATION } from "./blue/JackReel";
 import { VillageReel, VILLAGE_DURATION } from "./blue/VillageReel";
 import { LongForm, LONG_DURATION } from "./long/LongForm";
 import { FluSample } from "./flu/FluSample";
+import { FluDoom, FD_DURATION, FD_FPS } from "./flu/FluDoom";
 import { OilReel, OIL_TOTAL } from "./flu/OilReel";
 import { ExportReel, EXPORT_TOTAL } from "./flu/ExportReel";
 import { Village3, V3_TOTAL } from "./village3/Village3";
@@ -330,6 +331,7 @@ export const RemotionRoot: React.FC = () => {
         return {};
       }}
     />
+    <Composition id="FluDoom" component={FluDoom} fps={FD_FPS} width={1080} height={1920} durationInFrames={FD_DURATION} />
     <Composition id="FluSampleA" component={FluSample} fps={FPS} width={1080} height={1920} durationInFrames={120} defaultProps={{ look: "A" as const }} />
     <Composition id="FluSampleC" component={FluSample} fps={FPS} width={1080} height={1920} durationInFrames={120} defaultProps={{ look: "C" as const }} />
     <Composition id="FluOil" component={OilReel} fps={FPS} width={1080} height={1920} durationInFrames={OIL_TOTAL} defaultProps={{}} />
