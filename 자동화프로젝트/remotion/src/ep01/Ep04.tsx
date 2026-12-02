@@ -115,10 +115,8 @@ const CupIcon: React.FC<{ x: number; y: number }> = ({ x, y }) => (
 // 배경 장식: 옅은 파랑 숫자 텍스처 + 떠다니는 구름 (빈 면을 채움)
 const Backdrop: React.FC<{ f: number; seed: number }> = ({ f, seed }) => (
   <>
-    {[["10억", 80, 180], ["20억", 520, 640], ["1억", 40, 1180], ["30억", 560, 1560]].map(([t, x, y], i) => (
-      <div key={i} style={{ position: "absolute", left: (x as number) + Math.sin(f / 90 + i + seed) * 40, top: (y as number) + bob(f, i + seed, 14, 160), fontFamily: "Pretendard", fontWeight: 900, fontSize: 260, color: BLUE, opacity: 0.07, whiteSpace: "nowrap", transform: `rotate(${-8 + i * 4}deg)` }}>
-        {t as string}
-      </div>
+    {[[120, 260, 180], [820, 520, 220], [200, 1180, 240], [880, 1480, 200]].map(([x, y, r], i) => (
+      <Ring key={i} x={(x as number) + Math.sin(f / 90 + i + seed) * 40} y={(y as number) + bob(f, i + seed, 14, 160)} r={r as number} color={BLUE3} dashed w={4} />
     ))}
     <Cloud x={120} y={300 + bob(f, seed + 1, 8, 120)} s={0.9} />
     <Cloud x={760} y={1480 + bob(f, seed + 2, 8, 140)} s={0.8} />
