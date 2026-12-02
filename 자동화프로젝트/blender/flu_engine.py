@@ -243,7 +243,7 @@ def hide_until(obj, f):
 # ── 플루 (2D 벡터) ──────────────────────────────────────────
 BODY_PTS = [[788, 24], [795, 48], [790, 72], [783, 96], [777, 120], [772, 144], [768, 168], [766, 192], [766, 216], [768, 240], [772, 264], [778, 288], [786, 312], [797, 336], [809, 360], [822, 384], [835, 408], [847, 432], [859, 456], [868, 480], [876, 504], [883, 528], [887, 552], [891, 576], [892, 600], [892, 624], [892, 648], [892, 672], [892, 696], [892, 720], [889, 744], [884, 768], [877, 792], [869, 816], [858, 840], [846, 864], [831, 888], [815, 912], [797, 936], [774, 960], [748, 984], [716, 1008], [672, 1032], [551, 1050], [481, 1050], [345, 1032], [301, 1008], [266, 984], [239, 960], [217, 936], [199, 912], [184, 888], [171, 864], [160, 840], [152, 816], [144, 792], [144, 768], [144, 744], [144, 720], [140, 696], [138, 672], [138, 648], [142, 624], [147, 600], [154, 576], [163, 552], [174, 528], [186, 504], [200, 480], [216, 456], [234, 432], [254, 408], [276, 384], [301, 360], [329, 336], [359, 312], [393, 288], [430, 264], [470, 240], [512, 216], [555, 192], [598, 168], [638, 144], [674, 120], [705, 96], [730, 72], [750, 48], [774, 24]]
 AX, AY = 527, 1148  # 발 기준점(캔버스)
-EYES = [(370, 557, 116, 118, 44), (687, 515, 112, 114, 43)]
+EYES = [(370, 557, 130, 132, 49), (687, 515, 126, 128, 48)]
 SHOULDER = {"R": (808, 722), "L": (248, 792)}
 ARM_L = 210  # 팔 길이(캔버스) — 늘어나지 않음
 
@@ -270,6 +270,8 @@ class Plu:
             f_ = shape(name + f"_foot{sx}", ellipse_pts(0, 0, 105, 46), self.col["body"], 0.0, parent=self.root, local=True)
             f_.location = (sx * 112, 40, -0.01)
             self.feet.append(f_)
+            leg = shape(name + f"_leg{sx}", [(sx * 96, 130), (sx * 110, 40)], self.col["body"], -0.01, parent=self.root, local=True, closed=False, fill=False, width=95)
+            leg.location = (0, 0, -0.01)
         # 몸 (꼭지 흔들림 셰이프키)
         pts = [C(x_, y_) for x_, y_ in BODY_PTS]
         self.body = shape(name + "_body", pts, self.col["body"], 0.0, parent=self.root, local=True)
@@ -293,15 +295,15 @@ class Plu:
             self.pupils.append(p)
         mx, my = C(530, 735)
         self.mouth = empty(name + "_mouth", mx, my, 0.01, parent=self.face)
-        arc = [(-120 + 240 * i / 16, -60 * math.sin(math.pi * i / 16)) for i in range(17)]
-        self.smile = shape(name + "_smile", arc, P["cream"], 0, parent=self.mouth, local=True, closed=False, fill=False, width=44)
+        arc = [(-120 + 240 * i / 24, -40 + 72 * ((-120 + 240 * i / 24) / 120) ** 2) for i in range(25)]
+        self.smile = shape(name + "_smile", arc, P["cream"], 0, parent=self.mouth, local=True, closed=False, fill=False, width=58)
         self.smile.location = (0, 0, 0)
         # 기준 디자인: 입이 살짝 기울어 오른쪽 끝이 위로 올라감 (비대칭)
-        self.smile.rotation_euler = (0, 0, math.radians(11))
+        self.smile.rotation_euler = (0, 0, math.radians(6))
         # 입 끝을 둥글게: 굵기 반지름의 원을 양 끝에 얹는다 (플루 기준 디자인은 둥근 끝)
         for ex in (-120, 120):
             cap = shape(name + f"_cap{ex}", ellipse_pts(0, 0, 22, 22, 32), P["cream"], 0.0, parent=self.smile, local=True)
-            cap.location = (ex, 0, 0)
+            cap.location = (ex, 32, 0)
         self.omouth = shape(name + "_o", ellipse_pts(0, 0, 50, 64), P["ink"], 0.01, parent=self.mouth, local=True)
         self.omouth.location = (0, -20, 0.01)
         # 팔(고무호스): 점 8개 폴리 커브 + 둥근 손
