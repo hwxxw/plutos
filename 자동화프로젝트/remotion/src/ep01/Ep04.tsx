@@ -38,12 +38,18 @@ export const SCENES = {
 export const EP04_DURATION = F(53.15);
 
 // ── 카메라: 키프레임 보간 + 월드 변환 ──
-type Cam = { x: number; y: number; z: number };
+type Cam = { x: number; y: number; z: number; blur?: number };
 const camAt = (keys: [number, Cam][], f: number): Cam => {
   const fr = keys.map((k) => k[0]);
-  const pick = (g: (c: Cam) => number) => interpolate(f, fr, keys.map((k) => g(k[1])), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const pick = (g: (c: Cam) => number, t: number) => interpolate(t, fr, keys.map((k) => g(k[1])), { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const at = (t: number) => ({ x: pick((c) => c.x, t), y: pick((c) => c.y, t), z: pick((c) => c.z, t) });
+  const c = at(f);
+  const p = at(Math.max(0, f - 1));
+  // 카메라가 움직이면 초점이 흔들림 (속도에 비례), 장면 시작 시 흐림에서 초점 맞춤
+  const speed = Math.abs(c.x - p.x) + Math.abs(c.y - p.y) + Math.abs(c.z - p.z) * 400;
+  const rack = Math.max(0, 1 - f / 14) * 6;
   const sh = Math.sin(f * 0.9) * 0.6; // 손떨림
-  return { x: pick((c) => c.x) + sh, y: pick((c) => c.y) + Math.cos(f * 0.7) * 0.4, z: pick((c) => c.z) };
+  return { x: c.x + sh, y: c.y + Math.cos(f * 0.7) * 0.4, z: c.z, blur: Math.min(5, speed * 0.25) + rack };
 };
 const World: React.FC<{ cam: Cam; bg?: string; children: React.ReactNode }> = ({ cam, bg = SKY, children }) => (
   <AbsoluteFill style={{ overflow: "hidden", background: bg }}>
@@ -56,6 +62,7 @@ const World: React.FC<{ cam: Cam; bg?: string; children: React.ReactNode }> = ({
         height: 1920,
         transformOrigin: "540px 960px",
         transform: `translate(${cam.z * (540 - cam.x)}px, ${cam.z * (960 - cam.y)}px) scale(${cam.z})`,
+        filter: cam.blur && cam.blur > 0.05 ? `blur(${cam.blur.toFixed(2)}px)` : undefined,
       }}
     >
       {children}
@@ -185,7 +192,7 @@ const S3: React.FC = () => {
   const f = useCurrentFrame();
   const L = SCENES.S3[1] - SCENES.S3[0];
   const lead = interpolate(f, [0, L], [160, 900], { extrapolateRight: "clamp" });
-  const cam: Cam = { x: lead + 100, y: 1200, z: 0.95 };
+  const cam: Cam = { x: lead + 100, y: 1200, z: 0.95, blur: Math.max(0, 1.2 - f / 14) * 4 + 1.2 };
   const carA = ((f * 14) % 1500) - 200;
   const carB = 1300 - ((f * 18) % 1500);
   return (
@@ -350,7 +357,7 @@ const S8: React.FC = () => {
 const S9: React.FC = () => {
   const f = useCurrentFrame();
   const cartX = interpolate(f, [0, 60], [-300, 540], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
-  const cam: Cam = { x: cartX, y: 1200, z: 1.0 };
+  const cam: Cam = { x: cartX, y: 1200, z: 1.0, blur: 1.5 + Math.max(0, 1 - f / 14) * 5 };
   const drop = (t0: number, dy: number) => interpolate(f, [t0, t0 + 16], [-500, dy], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: spring });
   const wheelRot = (cartX * 0.8) % 360;
   return (
