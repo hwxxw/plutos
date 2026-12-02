@@ -20,3 +20,4 @@
 - 2026-12-01 `bgm_lf_bear.mp3` ← Mixkit #846 (https://assets.mixkit.co/music/846/846.mp3) 0s부터 115s · Mixkit Stock Music Free License
 - 2026-12-01 `bgm_lf_bull.mp3` ← Mixkit #32 (https://assets.mixkit.co/music/32/32.mp3) 0s부터 102s · Mixkit Stock Music Free License
 - 2026-12-01 `bgm_lf_view.mp3` ← Mixkit #31 (https://assets.mixkit.co/music/31/31.mp3) 2s부터 108s · Mixkit Stock Music Free License
+- 2026-12-02 `bgm_cpi.mp3` ← Mixkit #764 (https://assets.mixkit.co/music/764/764.mp3) 0s부터 60s · Mixkit Stock Music Free License
