@@ -23,7 +23,6 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ramp = (f: number, at: number, d: number, ease = Easing.out(Easing.cubic)) =>
   interpolate(f, [at, at + d], [0, 1], { ...cl, easing: ease });
-const decay = (f: number, at: number, len: number) => (f < at ? 0 : Math.exp(-(f - at) / len));
 
 // 운석: [출발 프레임, 길이, x0, y0, x1(충돌 x), 굵기]
 const HORIZON = 572;
@@ -42,15 +41,6 @@ const METEORS: [number, number, number, number, number, number][] = [
 const BIG = { at: DOOM, x: 300, from: [900, -220] as const, len: 16 };
 const TOWER_FALL = 150;
 const END_FLASH = FD_DURATION - 9;
-
-const shakeAmp = (f: number) => {
-  let a = 26 * decay(f, DOOM, 14);
-  for (const [at, d, , , , w] of METEORS) a += w * 1.1 * decay(f, at + d, 6);
-  if (f > TOWER_FALL) a += 3.5 * clamp((f - TOWER_FALL) / 20) * (1 - clamp((f - TOWER_FALL - 70) / 20));
-  a += 18 * decay(f, END_FLASH, 6);
-  if (f > DOOM) a += 1.6;
-  return a;
-};
 
 const Meteor: React.FC<{ at: number; dur: number; x0: number; y0: number; x1: number; y1: number; w: number }> = ({ at, dur, x0, y0, x1, y1, w }) => {
   const f = useCurrentFrame();
@@ -193,13 +183,11 @@ export const FluDoom: React.FC = () => {
   const df = f % FD_LOOP;
   const idx = Math.min(meta.n - 1, Math.floor((df * meta.n) / FD_LOOP));
   const sh = meta.shadow[idx];
-  // Kling 이 따라 한 카메라 줌(처음 1초 당겼다 빠짐)에 배경도 맞춘다: 발밑 지점을 기준으로 확대
-  const z = meta.z[idx];
-  const cam = `translate(${meta.ax[idx] - z * meta.ref[0]}px, ${meta.ay[idx] - z * meta.ref[1]}px) scale(${z})`;
-  const amp = shakeAmp(f);
-  const sx = amp * noise2D("sx", f * 0.7, 0);
-  const sy = amp * noise2D("sy", 0, f * 0.7);
-  const over = 1 + (amp * 2.4) / 1000;
+  // 카메라는 고정: 흔들림·줌 없이 배경과 프레임을 그대로 둔다. 플루의 움직임만 남긴다.
+  const cam = "none";
+  const sx = 0;
+  const sy = 0;
+  const over = 1;
   const flash = Math.max(ramp(f, DOOM - 2, 2) * Math.exp(-Math.max(0, f - DOOM) / 4.5), ramp(f, END_FLASH, 6, Easing.in(Easing.quad)));
   const bigT = clamp((f - (BIG.at - BIG.len)) / BIG.len);
   const glowPre = f < BIG.at ? Easing.in(Easing.quad)(bigT) : 0;
