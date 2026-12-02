@@ -54,6 +54,8 @@ export type MascotPose = {
   wide?: number; // 0..1 놀란 눈
   armUp?: number; // 0..1 오른팔 번쩍
   armLUp?: number; // 0..1 왼팔 번쩍
+  armRFree?: number; // 0..1 오른팔 자유 스윙
+  armLFree?: number; // 0..1 왼팔 자유 스윙
   emote?: Emote;
   emoteT?: number; // 기호가 나타난 뒤 지난 프레임 (음수면 안 보임)
   think?: React.ReactNode; // 생각 풍선 안 그림 (220x150 영역, 가운데 0,0)
@@ -334,6 +336,8 @@ export const Mascot: React.FC<MascotPose> = ({
   wide = 0,
   armUp = 0,
   armLUp = 0,
+  armRFree = 0,
+  armLFree = 0,
   emote,
   emoteT = -1,
   think,
@@ -410,8 +414,8 @@ export const Mascot: React.FC<MascotPose> = ({
   const lk = look ?? idleLook;
   const jitter = { x: wig(f, seed + 31, 0.08) * 0.06, y: wig(f, seed + 37, 0.08) * 0.06 };
 
-  const armRrot = wig(f, seed + 3, 0.02) * 5 + wave * (Math.sin(f * 0.5) * 20 - 4) - armUp * (38 + Math.sin(f * 0.4) * 6);
-  const armLrot = wig(f, seed + 7, 0.02) * 5 + walk * Math.sin(walkPh) * 10 + armLUp * (48 + Math.sin(f * 0.4 + 1) * 6);
+  const armRrot = wig(f, seed + 3, 0.02) * 5 + wave * (Math.sin(f * 0.5) * 20 - 4) - armUp * (38 + Math.sin(f * 0.4) * 6) + armRFree * Math.sin(f * 0.37 + seed) * 24;
+  const armLrot = wig(f, seed + 7, 0.02) * 5 + walk * Math.sin(walkPh) * 10 + armLUp * (48 + Math.sin(f * 0.4 + 1) * 6) + armLFree * Math.sin(f * 0.33 + seed * 2) * 24;
   const legLlift = walk * Math.max(0, Math.sin(walkPh)) * 26;
   // ── 고무호스 팔 목표 ──
   const useHose = !rigArms && outfit !== "hoodie";
@@ -421,7 +425,9 @@ export const Mascot: React.FC<MascotPose> = ({
   const idleL = { x: 0.44 + Math.sin(f / 53 + seed * 3) * 0.02, y: -0.88 + Math.sin(f / 58 + seed) * 0.015 };
   let tgR = mixP(idleR, { x: 0.3, y: 0.95 }, Math.max(armUp, wave));
   if (wave > 0) tgR = { x: tgR.x + Math.sin(f * 0.3 + seed) * 0.24 * wave, y: tgR.y - Math.abs(Math.cos(f * 0.3 + seed)) * 0.08 * wave };
+  tgR = { x: tgR.x + Math.sin(f * 0.37 + seed) * 0.14 * armRFree, y: tgR.y + Math.cos(f * 0.29 + seed) * 0.1 * armRFree };
   let tgL = mixP(idleL, { x: 0.3, y: 0.95 }, armLUp);
+  tgL = { x: tgL.x + Math.sin(f * 0.33 + seed * 2) * 0.14 * armLFree, y: tgL.y + Math.cos(f * 0.27 + seed) * 0.1 * armLFree };
   if (walk > 0) {
     tgR = { x: tgR.x + Math.sin(walkPh) * 0.1 * walk, y: tgR.y - Math.sin(walkPh) * 0.16 * walk };
     tgL = { x: tgL.x - Math.sin(walkPh) * 0.1 * walk, y: tgL.y + Math.sin(walkPh) * 0.16 * walk };

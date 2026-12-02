@@ -4,7 +4,7 @@ import { Mascot } from "../blue/Mascot";
 import { Beat, Kinetic } from "../blue/Kinetic";
 import { bob } from "../blue/theme";
 import { C } from "./palette";
-import { Bill, Car, Cloud, House, Lamp, PriceTag, Shop, Tree } from "./assets";
+import { Bill, Car, Cloud, FlowerBed, House, Lamp, PriceTag, Shop, Tree } from "./assets";
 
 // ─────────────────────────────────────────────────────────────
 // EP.01 장소 여러 곳 버전 (대사·타이밍은 Ep01과 동일, 장소는 장면마다 다름)
@@ -14,7 +14,8 @@ const FPS = 30;
 const F = (t: number) => Math.round(t * FPS);
 const ease = Easing.bezier(0.45, 0, 0.15, 1);
 type P = React.ComponentProps<typeof Mascot>;
-const Plu = (p: P) => <Mascot {...p} />;
+const Plu = (p: P) => <Mascot armRFree={0.8} armLFree={0.8} {...p} />;
+const rnd = (s: number) => { const v = Math.sin(s * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export const SCENES = {
   S1: [F(0), F(4.83)], S2: [F(4.83), F(7.92)], S3: [F(7.92), F(12.31)], S4: [F(12.31), F(14.98)],
@@ -55,13 +56,13 @@ const S1: React.FC = () => {
       ))}
       <div style={{ position: "absolute", left: 200, top: 300, width: 680, height: 330, borderRadius: 28, background: C.frame, boxShadow: "0 12px 0 rgba(10,26,74,0.08)" }} />
       <div style={{ position: "absolute", left: 240, top: 350, fontFamily: "Pretendard", fontWeight: 700, fontSize: 48, color: C.roofDark }}>플루 은행 전광판</div>
-      <Lamp x={900} base={1300} />
+      <FlowerBed x={160} base={1700} w={300} /><Tree x={80} base={1560} r={52} /><Tree x={1010} base={1520} r={56} /><Cloud x={860} y={560} s={0.8} /><Cloud x={180} y={820} s={0.7} /><Lamp x={900} base={1300} />
       {xs.map((x, i) => (
         <Plu
           key={i}
-          x={x}
-          y={1560}
-          h={200}
+          x={x + (rnd(i + 1) - 0.5) * 80}
+          y={1540 + rnd(i + 9) * 60}
+          h={180 + rnd(i + 3) * 60}
           seed={i + 1}
           color={(["sky", "blue", "indigo", "steel", "navy"] as const)[i]}
           lift={f > 14 + i * 4 && f < 60 ? Math.max(0, Math.sin((f - (14 + i * 4)) / 5)) * 40 : 0}
@@ -125,8 +126,8 @@ const S3: React.FC = () => {
       <div style={{ position: "absolute", left: 0, top: 1200, width: 1080, height: 720, background: C.road }} />
       <div style={{ position: "absolute", left: 0, top: 1480, width: 1080, height: 6, background: C.line }} />
       <div style={{ position: "absolute", left: 0, top: 1700, width: 1080, height: 6, background: C.line }} />
-      {[190, 410, 630, 850].map((x, i) => (
-        <Plu key={i} x={x + Math.sin(f / 6 + i) * 6} y={1600} h={240} seed={10 + i} color={(["blue", "sky", "steel", "indigo"] as const)[i]} walk={1} look={{ x: 1, y: -0.2 }} happy={1} tilt={-4} emote={i === 0 ? "!" : undefined} emoteT={f - 10} />
+      <FlowerBed x={260} base={1880} w={380} /><FlowerBed x={800} base={1880} w={380} /><Tree x={540} base={1780} r={60} /><Lamp x={60} base={1700} />{[190, 410, 630, 850].map((x, i) => (
+        <Plu key={i} x={x + Math.sin(f / 6 + i) * 6 + (rnd(i + 11) - 0.5) * 50} y={1540 + rnd(i + 20) * 110} h={210 + rnd(i + 5) * 60} seed={10 + i} color={(["blue", "sky", "steel", "indigo"] as const)[i]} walk={1} look={{ x: 1, y: -0.2 }} happy={1} tilt={-4} emote={i === 0 ? "!" : undefined} emoteT={f - 10} />
       ))}
     </Shot>
   );
@@ -143,9 +144,9 @@ const S4: React.FC = () => {
       ))}
       <Tree x={100} base={520} r={60} />
       <Tree x={980} base={540} r={56} />
-      <Car x={540} base={1080} w={320} body={C.accent} />
+      <FlowerBed x={100} base={1880} w={260} /><FlowerBed x={980} base={1880} w={260} /><Tree x={60} base={1180} r={54} /><Tree x={1020} base={1200} r={54} /><Car x={540} base={1080} w={320} body={C.accent} />
       {[[170, 1400, "sky"], [920, 1400, "steel"], [360, 1700, "blue"], [720, 1700, "indigo"], [540, 1790, "navy"]].map(([x, y, c], i) => (
-        <Plu key={i} x={x as number} y={(y as number) + Math.sin(f / 16 + i) * 4} h={200} seed={30 + i} color={c as P["color"]} look={{ x: 0, y: -0.2 }} tilt={Math.sin(f / 20 + i) * 4} emote={i === 3 ? "?" : undefined} emoteT={f - 20} />
+        <Plu key={i} x={(x as number) + (rnd(i + 30) - 0.5) * 60} y={(y as number) + Math.sin(f / 16 + i) * 4} h={170 + rnd(i + 40) * 70} seed={30 + i} color={c as P["color"]} look={{ x: 0, y: -0.2 }} tilt={Math.sin(f / 20 + i) * 4} emote={i === 3 ? "?" : undefined} emoteT={f - 20} />
       ))}
     </Shot>
   );
@@ -168,7 +169,7 @@ const S5: React.FC = () => {
       ))}
       <div style={{ position: "absolute", left: 540, top: 0, width: 540, height: 1920, background: C.skyLow }} />
       <div style={{ position: "absolute", left: 540, top: 1400, width: 540, height: 520, background: C.stone }} />
-      <Car x={800} base={1560} w={300} body="#94A3B4" />
+      <Tree x={980} base={1500} r={50} /><FlowerBed x={800} base={1800} w={360} /><Cloud x={260} y={760} s={0.9} /><Cloud x={560} y={300} s={0.8} /><Car x={800} base={1560} w={300} body="#94A3B4" />
       <Lamp x={990} base={1400} />
       <Cloud x={800} y={420 + bob(f, 3, 6, 90)} s={0.9} />
     </AbsoluteFill>
@@ -185,13 +186,13 @@ const S6: React.FC = () => {
       <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1200, background: C.wallMint }} />
       <Floor y={1200} color={C.stoneDark} />
       <House x={540} base={1260} w={380} h={320} wall={C.wall} roof={C.roof} lit />
-      <PriceTag x={540} y={560} text={prices[idx]} size={100} />
+      <FlowerBed x={540} base={1860} w={700} /><Tree x={90} base={1450} r={60} /><Tree x={990} base={1440} r={58} /><PriceTag x={540} y={560} text={prices[idx]} size={100} />
       {[[200, 1600, "sky"], [540, 1640, "blue"], [880, 1600, "steel"]].map(([x, y, c], i) => (
         <Plu
           key={i}
           x={x as number}
-          y={y as number}
-          h={260}
+          y={(y as number) + rnd(i + 60) * 40}
+          h={230 + rnd(i + 50) * 60}
           seed={40 + i}
           color={c as P["color"]}
           armUp={0.9}
@@ -222,7 +223,7 @@ const S7: React.FC = () => {
       <div style={{ position: "absolute", left: 740, top: 1460, width: 40, height: 120, background: C.wallShade }} />
       <Tree x={150} base={1500} r={70} />
       <Plu x={540} y={1470} h={400} seed={53} color="blue" squash={-0.22 - 0.03 * Math.sin(f / 18)} tilt={3 + 2 * Math.sin(f / 22)} look={{ x: 0.3, y: 0.8 }} emote="sweat" emoteT={f - 12} />
-      <PriceTag x={540} y={880} text="10억" size={80} />
+      <FlowerBed x={540} base={1880} w={700} /><Tree x={920} base={1500} r={60} /><Lamp x={150} base={1500} /><PriceTag x={540} y={880} text="10억" size={80} />
     </Shot>
   );
 };
@@ -245,7 +246,7 @@ const S8: React.FC = () => {
         <div style={{ position: "absolute", left: 160, top: 715, width: 220, textAlign: "center", fontFamily: "Pretendard", fontWeight: 900, fontSize: 56, color: C.ink }}>돈</div>
         <div style={{ position: "absolute", left: 540, top: 715, width: 220, textAlign: "center", fontFamily: "Pretendard", fontWeight: 900, fontSize: 56, color: C.ink }}>물건</div>
       </div>
-      <Plu x={120} y={1620} h={260} seed={81} color="sky" look={{ x: 0.8, y: -0.4 }} tilt={-4} emote="?" emoteT={f - 40} />
+      <FlowerBed x={540} base={1880} w={800} /><Lamp x={80} base={1560} /><Plu x={120} y={1620} h={260} seed={81} color="sky" look={{ x: 0.8, y: -0.4 }} tilt={-4} emote="?" emoteT={f - 40} />
       <Plu x={960} y={1620} h={260} seed={82} color="steel" look={{ x: -0.8, y: -0.4 }} tilt={4} />
     </Shot>
   );
@@ -269,6 +270,7 @@ const S9: React.FC = () => {
         <Car x={150} base={180} w={220} body={C.accent} />
       </div>
       <div style={{ position: "absolute", left: 120, top: 1300, width: 840, height: 330, borderRadius: 36, background: "#D0D8DF", border: "10px solid #B5C0CB", boxSizing: "border-box", zIndex: 2 }} />
+      <FlowerBed x={120} base={1900} w={260} /><FlowerBed x={960} base={1900} w={260} /><Tree x={60} base={1260} r={56} /><Tree x={1020} base={1240} r={56} />
       <div style={{ position: "absolute", left: 0, top: 0, zIndex: 5 }}><Plu x={540} y={1800} h={420} seed={61} color="blue" look={{ x: 0, y: -0.9 }} happy={0.3} emote="?" emoteT={f - 30} /></div>
     </Shot>
   );
@@ -285,10 +287,10 @@ const S10: React.FC<{ len: number; z0: number; z1: number }> = ({ len, z0, z1 })
       <Lamp x={80} base={1200} />
       <Lamp x={1000} base={1200} />
       <Tree x={520} base={1120} r={60} />
-      <Plu x={110} y={1600} h={230} seed={71} color="blue" wave={1} look={{ x: 0.7, y: -0.9 }} happy={1} />
-      <Plu x={360} y={1640} h={230} seed={72} color="sky" armUp={0.8} look={{ x: 0, y: -0.9 }} happy={1} lift={Math.max(0, Math.sin(f / 8)) * 18} />
-      <Plu x={610} y={1640} h={230} seed={73} color="steel" armUp={0.7} look={{ x: -0.3, y: -0.9 }} happy={1} lift={Math.max(0, Math.sin(f / 8 + 2)) * 18} />
-      <Plu x={860} y={1600} h={230} seed={74} color="indigo" armUp={0.6} look={{ x: -0.6, y: -0.9 }} happy={1} wave={0.6} />
+      <Tree x={150} base={1140} r={60} /><Tree x={920} base={1140} r={60} /><FlowerBed x={540} base={1780} w={860} /><Cloud x={260} y={180} s={1.2} /><Cloud x={820} y={120} s={1} /><Plu x={110} y={1600} h={200 + rnd(1) * 70} seed={71} color="blue" wave={1} look={{ x: 0.7, y: -0.9 }} happy={1} />
+      <Plu x={360} y={1640} h={200 + rnd(2) * 70} seed={72} color="sky" armUp={0.8} look={{ x: 0, y: -0.9 }} happy={1} lift={Math.max(0, Math.sin(f / 8)) * 18} />
+      <Plu x={610} y={1640} h={200 + rnd(3) * 70} seed={73} color="steel" armUp={0.7} look={{ x: -0.3, y: -0.9 }} happy={1} lift={Math.max(0, Math.sin(f / 8 + 2)) * 18} />
+      <Plu x={860} y={1600} h={200 + rnd(4) * 70} seed={74} color="indigo" armUp={0.6} look={{ x: -0.6, y: -0.9 }} happy={1} wave={0.6} />
     </Shot>
   );
 };
@@ -303,7 +305,7 @@ const SUB: Record<string, Beat> = {
   S6: { id: "s6", dur: SCENES.S6[1] - SCENES.S6[0], speak: 0.7, lines: [{ t: "서로 더 많은 돈을 내겠다며,", k: "l" }, { t: "*물건값*은 점점 올라갔습니다.", k: "h" }] },
   S7: { id: "s7", dur: SCENES.S7[1] - SCENES.S7[0], speak: 0.7, lines: [{ t: "결국, 10억을 가지고도,", k: "l" }, { t: "원하는 집을 사기 어려워진 플루들.", k: "h" }] },
   S8: { id: "s8", dur: SCENES.S8[1] - SCENES.S8[0], speak: 0.7, lines: [{ t: "돈이 많아지는 것과,", k: "l" }, { t: "*부유해지는 것*은 다르기 때문입니다.", k: "h" }] },
-  S9: { id: "s9", dur: SCENES.S9[1] - SCENES.S9[0], speak: 0.7, lines: [{ t: "경제에서 중요한 건,", k: "l" }, { t: "*무엇을 살 수 있느냐*는 거죠.", k: "h" }] },
+  S9: { id: "s9", dur: SCENES.S9[1] - SCENES.S9[0], speak: 0.7, lines: [{ t: "경제에서 중요한 건,", k: "l" }, { t: "*무엇을 살 수 있느냐는* 거죠.", k: "h" }] },
   S10a: { id: "s10a", dur: SCENES.S10a[1] - SCENES.S10a[0], speak: 0.7, lines: [{ t: "여러분이라면,", k: "l" }, { t: "*무엇부터* 사실 건가요?", k: "h" }] },
   S10b: { id: "s10b", dur: SCENES.S10b[1] - SCENES.S10b[0], speak: 0.7, lines: [{ t: "더 재미있는 경제 이야기,", k: "l" }, { t: "플루를 팔로우해 주세요!", k: "h" }] },
 };
