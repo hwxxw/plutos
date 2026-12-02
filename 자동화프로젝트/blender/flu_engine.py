@@ -352,7 +352,7 @@ class Plu:
         self.root.keyframe_insert("rotation_euler", frame=f)
         k = self.h / 1125 * U
         sq = (1 + squash) * breathe
-        self.root.scale = (k / math.sqrt(sq) * (1 - 0.06 * abs(turn)), k * sq, 1)
+        self.root.scale = (k * (1 - 0.06 * abs(turn)), k * sq, 1)
         self.root.keyframe_insert("scale", frame=f)
         sw = math.sin(t * 2.6) * 0.8 + math.sin(t * 4.1) * 0.25 - turn * 0.6 - walk * math.sin(wp - 0.8) * 0.4
         kb = self.body.data.shape_keys.key_blocks
@@ -365,7 +365,7 @@ class Plu:
             ft.location = ((-1 if i == 0 else 1) * 112 + turn * 60, 40 + max(0.0, ph) * 40 * walk, -0.01)
             ft.keyframe_insert("location", frame=f)
         # 얼굴: 몸 돌리기 = 눈·입이 옆으로 미끄러지고 먼 쪽 눈은 줄어듦
-        self.face.location = (turn * 260, 0, 0.03)
+        self.face.location = (turn * 95, 0, 0.03)
         self.face.keyframe_insert("location", frame=f)
         bl = 1.0
         if blink and ((t * 30) % 97) < 4:
@@ -390,7 +390,7 @@ class Plu:
         o = 1.0 if mood == "o" else 0.001
         self.omouth.scale = (o, o, 1)
         self.omouth.keyframe_insert("scale", frame=f)
-        self.mouth.location = (C(530, 735)[0] + turn * 40, C(530, 735)[1], 0.01)
+        self.mouth.location = (C(530, 735)[0] + turn * 30, C(530, 735)[1], 0.01)
         self.mouth.keyframe_insert("location", frame=f)
         # 팔: 기본은 두 팔 쭉 내림
         R = handR or (0.42 + math.sin(t * 0.9) * 0.02, -0.9)
