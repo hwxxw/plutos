@@ -244,8 +244,18 @@ def hide_until(obj, f):
 BODY_PTS = [[788, 24], [795, 48], [790, 72], [783, 96], [777, 120], [772, 144], [768, 168], [766, 192], [766, 216], [768, 240], [772, 264], [778, 288], [786, 312], [797, 336], [809, 360], [822, 384], [835, 408], [847, 432], [859, 456], [868, 480], [876, 504], [883, 528], [887, 552], [891, 576], [892, 600], [892, 624], [892, 648], [892, 672], [892, 696], [892, 720], [889, 744], [884, 768], [877, 792], [869, 816], [858, 840], [846, 864], [831, 888], [815, 912], [797, 936], [774, 960], [748, 984], [716, 1008], [672, 1032], [551, 1050], [481, 1050], [345, 1032], [301, 1008], [266, 984], [239, 960], [217, 936], [199, 912], [184, 888], [171, 864], [160, 840], [152, 816], [144, 792], [144, 768], [144, 744], [144, 720], [140, 696], [138, 672], [138, 648], [142, 624], [147, 600], [154, 576], [163, 552], [174, 528], [186, 504], [200, 480], [216, 456], [234, 432], [254, 408], [276, 384], [301, 360], [329, 336], [359, 312], [393, 288], [430, 264], [470, 240], [512, 216], [555, 192], [598, 168], [638, 144], [674, 120], [705, 96], [730, 72], [750, 48], [774, 24]]
 AX, AY = 527, 1148  # 발 기준점(캔버스)
 EYES = [(370, 557, 106, 108, 40), (687, 515, 102, 104, 39)]
-SHOULDER = {"R": (808, 722), "L": (248, 792)}
+SHOULDER = {"R": (808, 690), "L": (248, 760)}
 ARM_L = 210  # 팔 길이(캔버스) — 늘어나지 않음
+
+
+def body_span(cy):
+    """캔버스 y 에서 몸 윤곽의 (왼쪽x, 오른쪽x), 캔버스 좌표."""
+    xs = []
+    for (x1, y1), (x2, y2) in zip(BODY_PTS, BODY_PTS[1:] + BODY_PTS[:1]):
+        if (y1 - cy) * (y2 - cy) <= 0 and y1 != y2:
+            t = (cy - y1) / (y2 - y1)
+            xs.append(x1 + t * (x2 - x1))
+    return (min(xs), max(xs)) if xs else (AX - 300, AX + 300)
 
 
 def C(x, y):
@@ -373,14 +383,22 @@ class Plu:
             ft.location = ((-1 if i == 0 else 1) * 112 + turn * 60, 40 + max(0.0, ph) * 40 * walk, -0.01)
             ft.keyframe_insert("location", frame=f)
         # 얼굴: 몸 돌리기 = 눈·입이 옆으로 미끄러지고 먼 쪽 눈은 줄어듦
-        self.face.location = (turn * 95, 0, 0.03)
+        self.face.location = (0, 0, 0.03)
         self.face.keyframe_insert("location", frame=f)
+        # 마스킹: 눈은 몸 윤곽 안에만 머문다 (옆모습에서 몸 밖으로 튀어나가지 않게 클램프)
+        for i, e in enumerate(self.eyes):
+            cx, cy, rx, ry, pr = EYES[i]
+            L_, R_ = body_span(cy)
+            base = C(cx, cy)[0]
+            lo, hi = (L_ - AX) + rx * 0.8, (R_ - AX) - rx * 0.8
+            e.location = (min(max(base + turn * 95, lo), hi), C(cx, cy)[1], 0)
+            e.keyframe_insert("location", frame=f)
         bl = 1.0
         if blink and ((t * 30) % 97) < 4:
             bl = 0.1
         for i, e in enumerate(self.eyes):
             far = (i == 0 and turn > 0) or (i == 1 and turn < 0)
-            sxk = max(0.0, 1 - abs(turn) * (1.5 if far else 0.35))
+            sxk = max(0.0, 1 - abs(turn) * (1.05 if far else 0.3))
             e.scale = (sxk * (1 + wide * 0.12), bl * (1 + wide * 0.12), 1)
             e.keyframe_insert("scale", frame=f)
             rx, ry = EYES[i][2], EYES[i][3]
@@ -401,8 +419,8 @@ class Plu:
         self.mouth.location = (C(530, 735)[0] + turn * 30, C(530, 735)[1], 0.01)
         self.mouth.keyframe_insert("location", frame=f)
         # 팔: 기본은 두 팔 쭉 내림
-        R = handR or (0.42 + math.sin(t * 0.9) * 0.02, -0.9)
-        L = handL or (0.42 + math.sin(t * 0.8 + 1) * 0.02, -0.9)
+        R = handR or (0.42 + math.sin(t * 0.9) * 0.02, -0.8)
+        L = handL or (0.42 + math.sin(t * 0.8 + 1) * 0.02, -0.8)
         if armsUp:
             R = (R[0] + (0.25 - R[0]) * armsUp, R[1] + (0.95 - R[1]) * armsUp)
             L = (L[0] + (0.25 - L[0]) * armsUp, L[1] + (0.95 - L[1]) * armsUp)
