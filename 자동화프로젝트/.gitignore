@@ -1,0 +1,6 @@
+references/
+node_modules/
+out/
+daishin/music-preview/
+remotion/public/trust/bgm*.mp3
+remotion/public/vo/

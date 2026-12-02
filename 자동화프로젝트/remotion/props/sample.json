@@ -1,0 +1,13 @@
+{
+  "brand": "PLUTOS",
+  "accent": "#FFD23F",
+  "background": "#0E0E12",
+  "foreground": "#FFFFFF",
+  "sceneSeconds": 2.6,
+  "scenes": [
+    { "kicker": "PROBLEM", "headline": "영상 하나 만드는데\n*3시간* 걸리시죠?", "sub": "기획, 편집, 자막까지 매번 처음부터" },
+    { "kicker": "SOLUTION", "headline": "문구만 쓰면\n영상이 *자동으로*", "sub": "텍스트 → 모션그래픽 릴스" },
+    { "kicker": "RESULT", "headline": "하루 *10개*\n릴스도 가능", "sub": "브랜드 색만 바꿔 대량 생산" }
+  ],
+  "cta": { "headline": "지금 *무료로*\n시작하세요", "sub": "프로필 링크 클릭" }
+}

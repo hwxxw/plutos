@@ -1,0 +1,1 @@
+Source: https://github.com/Sphiment/Syria-Scripts (commit 30cb058), MIT

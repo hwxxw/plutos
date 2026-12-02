@@ -1,0 +1,12 @@
+{
+  "brand": "MORNING ROAST",
+  "accent": "#FF7A45",
+  "background": "#1B1410",
+  "foreground": "#FFF6EE",
+  "sceneSeconds": 2.4,
+  "scenes": [
+    { "kicker": "NEW", "headline": "아침 *7시*에\n문 엽니다", "sub": "출근길 커피, 이제 기다리지 마세요" },
+    { "kicker": "EVENT", "headline": "첫 방문\n아메리카노 *50%*", "sub": "이번 주 금요일까지" }
+  ],
+  "cta": { "headline": "*오늘* 들러주세요", "sub": "지도에서 '모닝로스트' 검색" }
+}
