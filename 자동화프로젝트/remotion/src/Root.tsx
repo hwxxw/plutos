@@ -23,6 +23,7 @@ import { Village3, V3_TOTAL } from "./village3/Village3";
 import { FluArms, FluArmsAnim, FluPose, FluSprite, FluTurn } from "./flu/FluTurn";
 import { FableReel, FB_DURATION } from "./blue/FableReel";
 import { BangulChallenge, BG_DURATION, BG_FPS } from "./bangul/BangulChallenge";
+import { Ep01, EP01_DURATION } from "./ep01/Ep01";
 
 const FPS = 30;
 
@@ -147,6 +148,14 @@ export const RemotionRoot: React.FC = () => {
         await fontsLoaded;
         return {};
       }}
+    />
+    <Composition
+      id="Ep01"
+      component={Ep01}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={EP01_DURATION}
     />
     <Composition
       id="BlueFable"
