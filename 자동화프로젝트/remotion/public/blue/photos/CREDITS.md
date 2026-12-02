@@ -13,3 +13,10 @@
 | napa-cabbage.png | [6094Chicken napa cabbage 01.jpg](https://commons.wikimedia.org/wiki/File:6094Chicken_napa_cabbage_01.jpg) | CC0 | `--max 800` |
 
 옵션의 좌표는 1280px 썸네일(rembg 처리 후) 기준이다.
+
+## 버핏 정지 이미지 (BuffettStill)
+
+| 파일 | 원본 | 라이선스 | 처리 |
+| --- | --- | --- | --- |
+| buffett_cut.png | [Warren Buffett in 2010.jpg](https://commons.wikimedia.org/wiki/File:Warren_Buffett_in_2010.jpg) (백악관 촬영) | 미국 퍼블릭 도메인 | rembg 배경 제거, 파랑 그라데이션 맵, 종이 테두리 (`--rembg --max 600 --palette blue`) |
+| kiewit_plaza.png | [OmahaKiewitPlaza.jpg](https://commons.wikimedia.org/wiki/File:OmahaKiewitPlaza.jpg) (JonClee86) | CC BY-SA 3.0 | 파랑 그라데이션 맵, 종이 테두리 (`--max 620 --palette blue`). 저작자 표기 필요, 공유 조건 승계 |

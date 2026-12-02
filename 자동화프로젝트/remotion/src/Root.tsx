@@ -10,6 +10,7 @@ import { PulseReel, PULSE_DURATION } from "./pulse/PulseReel";
 import { FinalReel, FINAL_DURATION } from "./final/FinalReel";
 import { FxReel, FX_DURATION } from "./blue/FxReel";
 import { CpiReel, CPI_DURATION } from "./blue/CpiReel";
+import { BuffettStill } from "./blue/BuffettStill";
 import { SuneungReel, SN_DURATION } from "./blue/SuneungReel";
 import { LeverageReel, LV_DURATION } from "./blue/LeverageReel";
 import { CastSheet } from "./blue/CastSheet";
@@ -99,6 +100,18 @@ export const RemotionRoot: React.FC = () => {
       durationInFrames={FINAL_DURATION}
       calculateMetadata={async () => {
         await Promise.all([fontsLoaded, serifLoaded]);
+        return {};
+      }}
+    />
+    <Composition
+      id="BlueBuffettStill"
+      component={BuffettStill}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={1}
+      calculateMetadata={async () => {
+        await fontsLoaded;
         return {};
       }}
     />
