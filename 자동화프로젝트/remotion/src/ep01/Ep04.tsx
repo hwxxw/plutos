@@ -105,6 +105,19 @@ const CupIcon: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   </div>
 );
 
+// 배경 장식: 옅은 파랑 숫자 텍스처 + 떠다니는 구름 (빈 면을 채움)
+const Backdrop: React.FC<{ f: number; seed: number }> = ({ f, seed }) => (
+  <>
+    {[["10억", 80, 180], ["20억", 520, 640], ["1억", 40, 1180], ["30억", 560, 1560]].map(([t, x, y], i) => (
+      <div key={i} style={{ position: "absolute", left: (x as number) + Math.sin(f / 90 + i + seed) * 40, top: (y as number) + bob(f, i + seed, 14, 160), fontFamily: "Pretendard", fontWeight: 900, fontSize: 260, color: BLUE, opacity: 0.07, whiteSpace: "nowrap", transform: `rotate(${-8 + i * 4}deg)` }}>
+        {t as string}
+      </div>
+    ))}
+    <Cloud x={120} y={300 + bob(f, seed + 1, 8, 120)} s={0.9} />
+    <Cloud x={760} y={1480 + bob(f, seed + 2, 8, 140)} s={0.8} />
+  </>
+);
+
 // ── S1 입금 알림: 카드 낙하 → 코인 폭발 → "+10억 원", 카메라 푸시인 ──
 const S1: React.FC = () => {
   const f = useCurrentFrame();
@@ -120,6 +133,7 @@ const S1: React.FC = () => {
   return (
     <World cam={cam}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       {[0, 1, 2].map((i) => {
         const p = ((f + i * 14) % 42) / 42;
         return <Ring key={i} x={540} y={980} r={120 + p * 520} color={BLUE2} w={6} />;
@@ -146,6 +160,7 @@ const S2: React.FC = () => {
   return (
     <World cam={cam} bg={SKY2}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <Ring x={540} y={900} r={440} color={BLUE2} dashed />
       {Array.from({ length: 8 }).map((_, i) => {
         const a = (i / 8) * Math.PI * 2 + f * 0.03;
@@ -176,6 +191,7 @@ const S3: React.FC = () => {
   return (
     <World cam={cam} bg={SKY2}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       {[[140, WHITE, BLUE], [470, BLUE3, BLUE], [800, WHITE, BLUE2], [1130, BLUE3, BLUE2]].map(([x, wall, awn], i) => (
         <Shop key={i} x={x as number} base={1040} w={300} h={300} wall={wall as string} awn={awn as string} />
       ))}
@@ -202,6 +218,7 @@ const S4: React.FC = () => {
   return (
     <World cam={cam} bg={SKY}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <Ring x={540} y={1000} r={380} color={BLUE2} dashed w={8} />
       <Ring x={540} y={1000} r={260} color={BLUE3} w={4} />
       <div style={{ position: "absolute", left: 540 - 110, top: 1000 - 110, width: 220, height: 220, borderRadius: "50%", background: BLUE, color: WHITE, fontFamily: "Pretendard", fontWeight: 900, fontSize: 150, display: "flex", alignItems: "center", justifyContent: "center" }}>?</div>
@@ -222,6 +239,7 @@ const S5: React.FC = () => {
   return (
     <World cam={cam} bg={SKY2}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <div style={{ position: "absolute", left: 540, top: 0, width: 4, height: 1920, background: BLUE3 }} />
       {Array.from({ length: coinCount }).map((_, i) => {
         const t = f - i * 9;
@@ -247,6 +265,7 @@ const S6: React.FC = () => {
   return (
     <World cam={cam} bg={SKY}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <div style={{ position: "absolute", left: 80, top: 1480, width: 920, height: 6, background: INK, opacity: 0.8 }} />
       {bars.map((b, i) => (
         <div key={i} style={{ position: "absolute", left: 130 + i * 120, top: 1480 - b.h, width: 80, height: b.h, borderRadius: 18, background: i === 6 ? BLUE : BLUE3 }}>
@@ -268,6 +287,7 @@ const S7: React.FC = () => {
   return (
     <World cam={cam} bg={SKY2}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <Card x={140} y={560} w={380} h={300}>
         <div style={{ position: "absolute", left: 50, top: 70, fontFamily: "Pretendard", fontWeight: 900, fontSize: 96, color: INK }}>10억</div>
         <div style={{ position: "absolute", left: 50, top: 190, fontFamily: "Pretendard", fontWeight: 700, fontSize: 36, color: BLUE2 }}>내 통장</div>
@@ -295,6 +315,7 @@ const S8: React.FC = () => {
   return (
     <World cam={cam} bg={SKY}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <Card x={90} y={560} w={900} h={820}>
         <div style={{ position: "absolute", left: 160, top: 640 - moneyH + 80, width: 220, height: moneyH, background: BLUE, borderRadius: 26 }} />
         <div style={{ position: "absolute", left: 540, top: 640 - goodsH + 80, width: 220, height: goodsH, background: BLUE3, borderRadius: 26 }} />
@@ -319,6 +340,7 @@ const S9: React.FC = () => {
   return (
     <World cam={cam} bg={SKY2}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <div style={{ position: "absolute", left: cartX - 220, top: 1100 + drop(30, 0), width: 440, height: 300, zIndex: 2 }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 440, height: 220, borderRadius: 24, border: `14px solid ${BLUE}`, boxSizing: "border-box", background: WHITE }} />
         <div style={{ position: "absolute", left: 40, top: 240, width: 60, height: 60, borderRadius: "50%", background: BLUE, transform: `rotate(${wheelRot}deg)` }} />
@@ -347,6 +369,7 @@ const S10a: React.FC = () => {
   return (
     <World cam={cam} bg={SKY}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       {[0, 1, 2].map((i) => (
         <div key={i} style={{ position: "absolute", left: 60 + i * 330, top: 760, width: 300, height: 420, background: WHITE, borderRadius: 36, borderTop: `20px solid ${BLUE}`, boxSizing: "border-box", transform: `scale(${pop(i)}) rotate(${(i - 1) * 2}deg)`, boxShadow: "0 16px 0 rgba(6,69,181,0.12)" }}>
           <div style={{ position: "absolute", left: 50, top: 110 }}>
@@ -371,6 +394,7 @@ const S10b: React.FC = () => {
   return (
     <World cam={cam} bg={SKY2}>
       <Dots />
+      <Backdrop f={f} seed={7} />
       <Card x={140} y={560} w={800} h={560}>
         <div style={{ position: "absolute", left: 60, top: 60, fontFamily: "Pretendard", fontWeight: 900, fontSize: 60, color: INK }}>경제 이야기</div>
         <div style={{ position: "absolute", left: 60, top: 150, width: 680, height: 260, borderRadius: 30, background: BLUE3 }} />
