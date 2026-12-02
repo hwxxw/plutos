@@ -163,7 +163,7 @@ const S1: React.FC = () => {
     const t = f - (16 + i * 4);
     return t > 0 && t < 22 ? Math.sin((t / 22) * Math.PI) * 60 : 0;
   };
-  const xs = [120, 330, 540, 750, 960];
+  const xs = [110, 320, 530, 740, 940];
   return (
     <>
       <World cam={cam}>
@@ -340,8 +340,8 @@ const S5: React.FC = () => {
   return (
     <>
       <World cam={cam}>
+        <Sky cam={cam} f={f} sunX={250} sunY={260} />
         <Layer cam={cam} d={0}>
-          <div style={{ position: "absolute", left: -600, top: -600, width: 2280, height: 3200, background: C.paper }} />
           <div style={{ position: "absolute", left: 540, top: 0, width: 4, height: 1920, background: C.wallShade }} />
         </Layer>
         <Layer cam={cam} d={1}>
@@ -426,9 +426,9 @@ const S8: React.FC = () => {
   const goodsH = interpolate(f, [40, 110], [120, 300], { extrapolateRight: "clamp", easing: ease });
   return (
     <World cam={cam}>
-      <Layer cam={cam} d={0}>
-        <div style={{ position: "absolute", left: -600, top: -600, width: 2280, height: 3200, background: C.paper }} />
-      </Layer>
+      <Sky cam={cam} f={f} sunX={560} sunY={260} />
+      <Ground cam={cam} top={1420} />
+      <Town cam={cam} f={f} d={0.4} base={1380} spots={[60, 300, 540, 780, 1020]} />
       <Layer cam={cam} d={1}>
         <div style={{ position: "absolute", left: 180, top: 1420 - moneyH, width: 300, height: moneyH, background: C.accent, borderRadius: 26 }} />
         <div style={{ position: "absolute", left: 600, top: 1420 - goodsH, width: 300, height: goodsH, background: C.blueSoft, borderRadius: 26 }} />
@@ -484,7 +484,7 @@ const S10: React.FC<{ start: number; end: number }> = ({ start, end }) => {
         <Plu x={170} y={1640} h={300} seed={71} color="blue" wave={1} armUp={0} look={{ x: 0.7, y: -0.9 }} happy={1} />
         <Plu x={420} y={1650} h={260} seed={72} color="sky" armUp={0.8} look={{ x: 0, y: -0.9 }} happy={1} lift={Math.max(0, Math.sin(f / 8)) * 18} />
         <Plu x={690} y={1640} h={260} seed={73} color="steel" armUp={0.7} look={{ x: -0.3, y: -0.9 }} happy={1} lift={Math.max(0, Math.sin(f / 8 + 2)) * 18} />
-        <Plu x={930} y={1640} h={300} seed={74} color="indigo" armUp={0.6} look={{ x: -0.6, y: -0.9 }} happy={1} wave={0.6} />
+        <Plu x={900} y={1640} h={300} seed={74} color="indigo" armUp={0.6} look={{ x: -0.6, y: -0.9 }} happy={1} wave={0.6} />
       </Layer>
       <div style={{ position: "absolute", left: 0, top: 1330 + Math.sin(f / 9) * 4, width: 1080, display: "flex", justifyContent: "center" }}>
         <div style={{ fontFamily: "Pretendard", fontWeight: 900, fontSize: 60, background: C.blue, color: C.frame, padding: "20px 46px", borderRadius: 60, opacity: interpolate(f, [30, 40], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
