@@ -86,7 +86,8 @@ const SHOTS: Shot[] = [
     cast: [
       { spot: "board1", color: "indigo", seed: 15, pose: (f) => ({ turn: 0.7, look: { x: 1, y: -0.4 }, handR: { x: 0.6, y: 0.55 }, pip: { kind: "?", at: s(W.news) } }) },
       { spot: "board2", color: "sky", seed: 18, pose: (f) => ({ turn: -0.7, look: { x: -1, y: -0.4 }, wide: f > s(W.news) + 8 ? 1 : 0, pip: { kind: "!", at: s(W.news) + 8 } }) },
-    ] },
+    ],
+    extra: (f) => <Tag x={540} y={380} text="오늘의 뉴스" s={pop(f, s(W.news) - 4)} f={f} dark size={60} /> },
   // 10. 빵집: 동전 세기
   { id: "S10", from: s(33.05), to: s(38.39), z0: 1.0, z1: 1.07, focus: "baker",
     cast: [{ spot: "baker", color: "steel", seed: 21, pose: (f) => ({ turn: 0.5, look: { x: 0.6, y: 0.8 }, handR: { x: 0.25, y: -0.05 + Math.abs(Math.sin(f * 0.35)) * 0.12 }, handL: { x: 0.2, y: -0.1 }, sly: 0.35, pip: { kind: "dots", at: s(W.coins) } }) }],
