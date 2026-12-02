@@ -5,16 +5,16 @@ import VO from "./buffett_vo.json";
 import { KLine, Kinetic } from "./Kinetic";
 import { Mascot } from "./Mascot";
 import { Backdrop, PaperGrain } from "./Paper";
-import { FLOOR, P, clamp, pop, ramp } from "./theme";
+import { P, clamp, pop, ramp } from "./theme";
 
-// 버핏 뉴스 60초. 장면마다 정지 그림(사진·도형·플루)을 두고, 장면 안에서 움직임으로 잇는다.
+// 버핏 뉴스 약 63초. 바닥 띠 없이 종이 위에서 사진이 나오고, 쪼개지고, 확대·축소되며 장면이 바뀐다.
 const L = VO.lines;
 const LEAD = 12;
 export const BUFFETT_DURATION = VO.duration;
 const from = (i: number) => (i === 0 ? 0 : L[i].from - LEAD);
 const to = (i: number) => (i === L.length - 1 ? VO.duration : L[i + 1].from - LEAD);
 
-// 내레이션과 같은 문장을 큰 글자로 띄운다(README 규칙: 화면 글자 = 내레이션).
+// 내레이션과 같은 문장을 큰 글자로 띄운다(화면 글자 = 내레이션).
 const txt = (i: number, lines: KLine[], top = 230) => {
   const l = L[i];
   const S = l.speak - from(i);
@@ -23,22 +23,87 @@ const txt = (i: number, lines: KLine[], top = 230) => {
   return <Kinetic beat={{ id: `s${i}`, dur: D, lines }} start={S} top={top} speak={sp} />;
 };
 
-const Pic: React.FC<{ src: string; left: number; top: number; w: number; rot?: number; s?: number; o?: number }> = ({ src, left, top, w, rot = 0, s = 1, o = 1 }) => (
+const SHADOW = "drop-shadow(0 14px 18px rgba(12,27,76,0.28)) drop-shadow(0 2px 3px rgba(12,27,76,0.2))";
+
+// 사진 카드: 종이 테두리 + 그림자. zoom 으로 카메라가 들어가고 나온다.
+const Card: React.FC<{ src: string; x: number; y: number; w: number; h: number; rot?: number; s?: number; o?: number; zoom?: number; ox?: number; oy?: number }> = ({
+  src,
+  x,
+  y,
+  w,
+  h,
+  rot = 0,
+  s = 1,
+  o = 1,
+  zoom = 1,
+  ox = 50,
+  oy = 50,
+}) => (
   <div
     style={{
       position: "absolute",
-      left,
-      top,
+      left: x,
+      top: y,
       width: w,
+      height: h,
       transform: `rotate(${rot}deg) scale(${s})`,
-      transformOrigin: "50% 100%",
       opacity: o,
-      filter: "drop-shadow(0 14px 18px rgba(12,27,76,0.28)) drop-shadow(0 2px 3px rgba(12,27,76,0.2))",
+      background: P.paperHi,
+      padding: 12,
+      boxSizing: "border-box",
+      filter: SHADOW,
     }}
   >
-    <Img src={staticFile(src)} style={{ width: "100%", height: "auto", display: "block" }} />
+    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+      <Img
+        src={staticFile(src)}
+        style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${zoom})`, transformOrigin: `${ox}% ${oy}%` }}
+      />
+    </div>
   </div>
 );
+
+// 사진이 네 조각으로 쪼개져 엇갈려 들어온다.
+const Split: React.FC<{ src: string; x: number; y: number; w: number; h: number; start: number }> = ({ src, x, y, w, h, start }) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {[0, 1, 2, 3].map((i) => {
+        const k = ramp(f, start + i * 4, 22);
+        const dy = (1 - k) * (i % 2 ? -160 : 160);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: x + (i * w) / 4,
+              top: y + dy,
+              width: w / 4,
+              height: h,
+              overflow: "hidden",
+              opacity: k,
+              background: P.paperHi,
+              padding: "12px 0",
+              boxSizing: "border-box",
+              filter: SHADOW,
+            }}
+          >
+            <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+              <Img src={staticFile(src)} style={{ position: "absolute", left: -(i * w) / 4, top: 0, width: w, height: h - 24, objectFit: "cover" }} />
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
+// 장면 전환: 파랑 띠가 가로로 지나간다.
+const Sweep: React.FC = () => {
+  const f = useCurrentFrame();
+  if (f > 12) return null;
+  return <div style={{ position: "absolute", left: -1100 + 2200 * ramp(f, 0, 12), top: 0, width: 1100, height: 1920, background: P.b600, opacity: 0.9 }} />;
+};
 
 const Tile: React.FC<{ left: number; top: number; w: number; h: number; s?: number; bg: string; color: string; text: string; size?: number }> = ({ left, top, w, h, s = 1, bg, color, text, size = 46 }) => (
   <div
@@ -68,7 +133,6 @@ const Tile: React.FC<{ left: number; top: number; w: number; h: number; s?: numb
 
 const S0: React.FC = () => {
   const f = useCurrentFrame();
-  const s = pop(f, 14);
   return (
     <>
       {txt(0, [
@@ -76,7 +140,8 @@ const S0: React.FC = () => {
         { t: "가장 유명했던 투자자가", k: "l" },
         { t: "세상을 떠났습니다.", k: "h" },
       ])}
-      <Pic src="blue/photos/dollar_bill.png" left={110} top={920} w={860} rot={-5} s={0.6 + 0.4 * s} o={clamp(f / 8)} />
+      <Split src="blue/photos/buffett_full.png" x={60} y={740} w={960} h={600} start={16} />
+      <Card src="blue/photos/buffett_full.png" x={60} y={740} w={960} h={600} o={0} zoom={1 + 0.06 * (f / 150)} />
     </>
   );
 };
@@ -91,7 +156,7 @@ const S1: React.FC = () => {
         { t: "투자의 전설 워런 버핏이", k: "l" },
         { t: "96세의 나이로 별세했습니다.", k: "h" },
       ])}
-      <Pic src="blue/photos/buffett_cut.png" left={240} top={720} w={600} rot={-2} s={0.7 + 0.3 * s} />
+      <Card src="blue/photos/buffett_full.png" x={70} y={760} w={940} h={580} rot={-2} s={0.85 + 0.15 * s} zoom={1.25} ox={48} oy={30} />
     </>
   );
 };
@@ -109,11 +174,11 @@ const S2: React.FC = () => {
         { t: "1조 달러가 넘는 거대 기업으로", k: "h" },
         { t: "성장시켰습니다.", k: "l" },
       ])}
-      <div style={{ position: "absolute", left: 200, top: FLOOR - 40, width: 700, height: 6, background: P.ink }} />
-      <div style={{ position: "absolute", left: 240, top: FLOOR - 40 - hA, width: 170, height: hA, background: P.b300 }} />
-      <div style={{ position: "absolute", left: 600, top: FLOOR - 40 - hB, width: 240, height: hB, background: P.b600 }} />
-      <div style={{ position: "absolute", left: 240, top: FLOOR - 40 - hA - 70, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 44, color: P.b700, opacity: ramp(f, 40, 12) }}>1965</div>
-      <div style={{ position: "absolute", left: 600, top: FLOOR - 40 - hB - 80, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 56, color: P.b600, opacity: ramp(f, 60, 12), whiteSpace: "nowrap" }}>1조 달러+</div>
+      <div style={{ position: "absolute", left: 200, top: 1300, width: 700, height: 6, background: P.ink }} />
+      <div style={{ position: "absolute", left: 240, top: 1300 - hA, width: 170, height: hA, background: P.b300 }} />
+      <div style={{ position: "absolute", left: 600, top: 1300 - hB, width: 240, height: hB, background: P.b600 }} />
+      <div style={{ position: "absolute", left: 240, top: 1300 - hA - 70, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 44, color: P.b700, opacity: ramp(f, 40, 12) }}>1965</div>
+      <div style={{ position: "absolute", left: 600, top: 1300 - hB - 80, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 56, color: P.b600, opacity: ramp(f, 60, 12), whiteSpace: "nowrap" }}>1조 달러+</div>
     </>
   );
 };
@@ -126,7 +191,7 @@ const S3: React.FC = () => {
         { t: "그런데 그의 투자 방식은", k: "l" },
         { t: "의외로 단순했습니다.", k: "h" },
       ])}
-      <Mascot x={540} y={FLOOR} h={400} seed={2} emote="?" emoteT={f - 40} look={{ x: 0, y: -0.9 }} armRFree={0.8} armLFree={0.8} />
+      <Mascot x={540} y={1560} h={420} seed={2} emote="?" emoteT={f - 40} look={{ x: 0, y: -0.9 }} armRFree={0.8} armLFree={0.8} />
     </>
   );
 };
@@ -161,15 +226,15 @@ const S4: React.FC = () => {
           style={{
             position: "absolute",
             left: 600 + i * 98,
-            top: FLOOR - 40 - h * ramp(f, 24 + i * 6, 20),
+            top: 1260 - h * ramp(f, 24 + i * 6, 20),
             width: 72,
             height: h * ramp(f, 24 + i * 6, 20),
             background: P.b600,
           }}
         />
       ))}
-      <div style={{ position: "absolute", left: 76, top: 1352, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 44, color: P.cream }}>주가</div>
-      <div style={{ position: "absolute", left: 600, top: 1352, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 40, color: P.cream, whiteSpace: "nowrap" }}>기업이 버는 돈</div>
+      <div style={{ position: "absolute", left: 76, top: 1290, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 44, color: P.ink }}>주가</div>
+      <div style={{ position: "absolute", left: 600, top: 1290, fontFamily: FONT_FAMILY, fontWeight: 900, fontSize: 40, color: P.ink, whiteSpace: "nowrap" }}>기업이 버는 돈</div>
     </>
   );
 };
@@ -185,9 +250,9 @@ const S5: React.FC = () => {
         { t: "적정한 가격에 매수한 뒤", k: "l" },
         { t: "오랜 시간 기다렸죠.", k: "h" },
       ])}
-      <Pic src="blue/photos/buffett_cut.png" left={76} top={900} w={400} s={0.8 + 0.2 * s} />
+      <Card src="blue/photos/buffett_full.png" x={60} y={900} w={460} h={300} rot={-3} s={0.8 + 0.2 * s} zoom={1.9} ox={48} oy={28} />
       {pills.map((t, i) => (
-        <Tile key={i} left={560} top={920 + i * 120} w={420} h={96} s={pop(f, 20 + i * 14)} bg={i === 1 ? P.b600 : P.paperHi} color={i === 1 ? P.white : P.ink} text={t} size={38} />
+        <Tile key={i} left={580} top={920 + i * 120} w={420} h={96} s={pop(f, 20 + i * 14)} bg={i === 1 ? P.b600 : P.paperHi} color={i === 1 ? P.white : P.ink} text={t} size={38} />
       ))}
     </>
   );
@@ -214,7 +279,7 @@ const S6: React.FC = () => {
 
 const S7: React.FC = () => {
   const f = useCurrentFrame();
-  const s = pop(f, 10);
+  const z = 1 + 1.4 * ramp(f, 14, 90);
   return (
     <>
       {txt(7, [
@@ -222,8 +287,7 @@ const S7: React.FC = () => {
         { t: "그가 남긴 투자 철학은", k: "l" },
         { t: "여전히 살아 있습니다.", k: "h" },
       ])}
-      <div style={{ position: "absolute", left: 240, top: 700, width: 600, height: 600, borderRadius: 300, background: P.b200, opacity: 0.6 * ramp(f, 0, 20), transform: `scale(${0.9 + 0.1 * s})` }} />
-      <Pic src="blue/photos/buffett_cut.png" left={270} top={720} w={540} s={0.9 + 0.1 * s} />
+      <Card src="blue/photos/buffett_full.png" x={60} y={740} w={960} h={600} zoom={z} ox={48} oy={30} />
     </>
   );
 };
@@ -236,7 +300,7 @@ const S8: React.FC = () => {
         { t: "여러분은 어떤 투자 원칙을", k: "l" },
         { t: "가지고 계신가요?", k: "h" },
       ])}
-      <Mascot x={540} y={FLOOR} h={460} seed={7} emote="?" emoteT={f - 20} look={{ x: 0, y: -0.9 }} lift={Math.max(0, Math.sin(f / 5)) * 40} armRFree={0.8} armLFree={0.8} />
+      <Mascot x={540} y={1560} h={460} seed={7} emote="?" emoteT={f - 20} look={{ x: 0, y: -0.9 }} lift={Math.max(0, Math.sin(f / 5)) * 40} armRFree={0.8} armLFree={0.8} />
     </>
   );
 };
@@ -250,8 +314,8 @@ const S9: React.FC = () => {
         { t: "더 깊고 쉬운 경제 이야기,", k: "l" },
         { t: "플루를 팔로우해 주세요.", k: "h" },
       ])}
-      <Mascot x={300} y={FLOOR} h={400} seed={9} happy={1} emote="heart" emoteT={f - 30} lift={Math.max(0, Math.sin(f / 6)) * 30} armRFree={0.8} armLFree={0.8} />
-      <Tile left={560} top={1000} w={400} h={130} s={pop(f, 40)} bg={after ? P.ink : P.b600} color={P.white} text={after ? "팔로잉 ✓" : "팔로우"} size={60} />
+      <Mascot x={300} y={1560} h={400} seed={9} happy={1} emote="heart" emoteT={f - 30} lift={Math.max(0, Math.sin(f / 6)) * 30} armRFree={0.8} armLFree={0.8} />
+      <Tile left={560} top={1300} w={400} h={130} s={pop(f, 40)} bg={after ? P.ink : P.b600} color={P.white} text={after ? "팔로잉 ✓" : "팔로우"} size={60} />
     </>
   );
 };
@@ -261,10 +325,11 @@ const SCENES = [S0, S1, S2, S3, S4, S5, S6, S7, S8, S9];
 export const BuffettReel: React.FC<{ bgm?: string }> = ({ bgm = "trust/bgm_cpi.mp3" }) => {
   return (
     <AbsoluteFill>
-      <Backdrop camX={0} zoom={1} />
+      <Backdrop camX={0} zoom={1} floorY={1920} />
       {SCENES.map((C, i) => (
         <Sequence key={i} from={from(i)} durationInFrames={to(i) - from(i)}>
           <C />
+          <Sweep />
         </Sequence>
       ))}
       {L.map((l, i) => (
