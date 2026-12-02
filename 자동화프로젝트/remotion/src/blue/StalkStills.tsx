@@ -279,6 +279,8 @@ const S6: React.FC = () => (
     <div style={{ position: "absolute", left: 240, top: 1050, width: 600, textAlign: "center", fontFamily: FONT_FAMILY, fontWeight: 800, fontSize: 38, color: P.ink }}>동료</div>
     <div style={{ position: "absolute", left: 240, top: 922, width: 600, textAlign: "center", fontFamily: FONT_FAMILY, fontWeight: 800, fontSize: 38, color: P.b800 }}>주변 사람들</div>
     <Label x={300} y={1580} text="처벌만으로 충분할까?" />
+    {/* 중간에 한 번, 오른쪽 아래에서 도식을 올려다보며 고민하는 반응 */}
+    <Mascot x={915} y={1690} h={270} seed={5} turn={-0.35} look={{ x: -0.8, y: -0.6 }} wide={0.5} emote="?" emoteT={30} />
   </>
 );
 
