@@ -41,11 +41,11 @@ const Tag: React.FC<{ x: number; y: number; text: string; s: number; f: number; 
   ) : null;
 const punch = (lf: number) => 1.05 - 0.05 * ramp(lf, 0, 10, easeOut);
 
-// 플루 손 위치(화면 좌표): Mascot 캔버스 어깨 + 손 목표(팔 길이 165 단위)
+// 플루 손 위치(화면 좌표): Mascot 캔버스 어깨 + 손 목표(팔 길이 210 단위, 어깨 808,722)
 const handAt = (x: number, y: number, h: number, hand: { x: number; y: number }) => {
   const k = h / 1125;
-  const cx = 858 + hand.x * 165;
-  const cy = 700 - hand.y * 165;
+  const cx = 808 + hand.x * 210;
+  const cy = 722 - hand.y * 210;
   return { x: x + (cx - 527) * k, y: y + (cy - 1148) * k };
 };
 

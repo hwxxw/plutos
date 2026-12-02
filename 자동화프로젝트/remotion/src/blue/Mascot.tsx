@@ -144,8 +144,9 @@ const tailWeight = (y: number) => Math.pow(clamp((TAIL_CUT - y) / TAIL_CUT), 1.6
 // 이동 속도를 목표로 하는 감쇠 스프링(과거 프레임을 다시 계산해 결정적으로 구한다)
 // ── 고무호스 팔: 어깨 → (팔꿈치) → 손을 한 곡선으로. 손 목표만 주면 2관절 IK 로 팔꿈치가 알아서 굽는다 ──
 type V2 = { x: number; y: number };
-const HOSE_L = 165; // 원래 팔 길이 수준. 절대 늘어나지 않는다 // 팔 길이(캔버스 px)
-const SHOULDER = { R: { x: 858, y: 700 }, L: { x: 198, y: 772 } };
+const HOSE_L = 210; // 원래 팔 길이 수준. 절대 늘어나지 않는다 // 팔 길이(캔버스 px)
+// 어깨는 몸 윤곽 안쪽에 둔다(팔 뿌리가 몸에 묻혀 어깨가 튀어나와 보이지 않게)
+const SHOULDER = { R: { x: 808, y: 722 }, L: { x: 248, y: 792 } };
 const HoseArm: React.FC<{ S: V2; H: V2; out: number; color: string }> = ({ S, H, out, color }) => {
   let dx = H.x - S.x;
   let dy = H.y - S.y;
@@ -200,7 +201,6 @@ const HoseArm: React.FC<{ S: V2; H: V2; out: number; color: string }> = ({ S, H,
   const fy = ey / el;
   return (
     <g>
-      <circle cx={S.x} cy={S.y} r={59} fill={color} />
       <polygon points={[...left, ...right].join(" ")} fill={color} />
       <ellipse cx={0} cy={0} rx={66} ry={58} fill={color} transform={`translate(${Hx + fx * 18} ${Hy + fy * 18}) rotate(${(Math.atan2(fy, fx) * 180) / Math.PI})`} />
     </g>
@@ -381,7 +381,7 @@ export const Mascot: React.FC<MascotPose> = ({
     const c = Math.cos(a);
     return { dx: 527 + rad * Math.sin(a) - cx, k: Math.max(0, c), vis: c > 0.2 ? Math.min(1, (c - 0.2) / 0.12) : 0 };
   };
-  const bodyMask = staticFile(`character/rig/${color}/body.png`);
+  const bodyMask = staticFile(`character/rig/${color}/${!rigArms && outfit !== "hoodie" ? "body_s" : "body"}.png`);
   const masked: React.CSSProperties = {
     position: "absolute", left: 0, top: 0, width: CW, height: CH,
     WebkitMaskImage: `url(${bodyMask})`, maskImage: `url(${bodyMask})`,
@@ -454,7 +454,7 @@ export const Mascot: React.FC<MascotPose> = ({
   );
   const sliceLayer = (name: string, extra?: React.CSSProperties) =>
     name === "body" ? (
-      layer("body", extra)
+      layer(useHose ? "body_s" : "body", extra)
     ) : (
       <Img src={staticFile(`character/rig/${name}.png`)} style={{ position: "absolute", left: 0, top: 0, width: CW, height: CH, ...extra }} />
     );
@@ -507,7 +507,8 @@ export const Mascot: React.FC<MascotPose> = ({
           </>
         ) : (
           useHose ? (
-            farArm ? <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>{hose(farArm)}</svg> : null
+            // 정면: 두 팔 모두 몸 뒤(뿌리가 몸에 가려 자연스럽게 이어짐) / 돌았을 때: 먼 쪽 팔만 몸 뒤
+            <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>{farArm ? hose(farArm) : (["L", "R"] as const).map((sd) => hose(sd))}</svg>
           ) : (
             <>
               {layer("armL", rotAt(PIV.armL, armLrot, 0, armLdx))}
@@ -515,7 +516,7 @@ export const Mascot: React.FC<MascotPose> = ({
             </>
           )
         )}
-        {layer("joints")}
+        {layer(useHose ? "joints_legs" : "joints")}
         {costume ? (
           <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
             {EARS.map((e, i) => (
@@ -608,7 +609,7 @@ export const Mascot: React.FC<MascotPose> = ({
         ) : null}
         {useHose ? (
           <svg width={CW} height={CH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-            {(["L", "R"] as const).filter((sd) => sd !== farArm).map((sd) => hose(sd))}
+            {farArm ? (["L", "R"] as const).filter((sd) => sd !== farArm).map((sd) => hose(sd)) : null}
           </svg>
         ) : null}
         <div style={masked}>
