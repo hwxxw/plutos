@@ -111,7 +111,7 @@ export const RemotionRoot: React.FC = () => {
       width={1080}
       height={1920}
       durationInFrames={BUFFETT_DURATION}
-      defaultProps={{ bgm: "trust/bgm_cpi.mp3" } as { bgm?: string }}
+      defaultProps={{ bgm: "trust/bgm_buffett.mp3" } as { bgm?: string }}
       calculateMetadata={async () => {
         await fontsLoaded;
         return {};
