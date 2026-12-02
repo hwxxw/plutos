@@ -411,7 +411,9 @@ class Plu:
             self.pupils[i].location = (look[0] * (rx - pr - 12) * 0.8, -look[1] * (ry - pr - 12) * 0.8, 0.01)
             self.pupils[i].keyframe_insert("location", frame=f)
             s_ = 1 - wide * 0.3
-            self.pupils[i].scale = (s_, s_, 1)
+            # 눈을 감을 때(깜빡임)는 눈동자를 숨긴다. 남는 흰 선만 보이게 해서 파란 점이 흰 띠 위에 떠서 깨져 보이는 것을 막는다.
+            s_y = s_ if bl > 0.5 else 0.001
+            self.pupils[i].scale = (s_, s_y, 1)
             self.pupils[i].keyframe_insert("scale", frame=f)
         sm = 1.0 if mood in ("smile", "frown") else 0.001
         self.smile.scale = (sm, sm if mood == "smile" else -sm, 1)
