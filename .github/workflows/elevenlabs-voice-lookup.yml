@@ -1,0 +1,52 @@
+name: ElevenLabs voice lookup
+on: workflow_dispatch
+permissions: {}
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Find the FLU narration voice
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          key = os.environ.get("ELEVENLABS_API_KEY")
+          if not key:
+              raise SystemExit("Missing Actions secret ELEVENLABS_API_KEY")
+
+          query = urlencode({"search": "Encouraging", "page_size": 100})
+          request = Request(
+              "https://api.elevenlabs.io/v2/voices?" + query,
+              headers={"xi-api-key": key},
+          )
+          try:
+              with urlopen(request, timeout=20) as response:
+                  voices = json.load(response)["voices"]
+          except HTTPError as error:
+              raise SystemExit(f"ElevenLabs returned HTTP {error.code}") from None
+          except URLError:
+              raise SystemExit("Could not connect to ElevenLabs") from None
+
+          target = "g혁encouragingv4"
+          matches = [
+              voice for voice in voices
+              if re.sub(r"[^\w]|_", "", voice["name"]).casefold() == target
+          ]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one exact voice match, found {len(matches)}")
+
+          voice_id = matches[0]["voice_id"]
+          if not re.fullmatch(r"[A-Za-z0-9_-]+", voice_id):
+              raise SystemExit("Unexpected voice ID format")
+          print(f"G 혁 Encouraging(v4): {voice_id}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print(f"G 혁 Encouraging(v4) — voice ID `{voice_id}`", file=summary)
+          PY
