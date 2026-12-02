@@ -144,7 +144,7 @@ const tailWeight = (y: number) => Math.pow(clamp((TAIL_CUT - y) / TAIL_CUT), 1.6
 // 이동 속도를 목표로 하는 감쇠 스프링(과거 프레임을 다시 계산해 결정적으로 구한다)
 // ── 고무호스 팔: 어깨 → (팔꿈치) → 손을 한 곡선으로. 손 목표만 주면 2관절 IK 로 팔꿈치가 알아서 굽는다 ──
 type V2 = { x: number; y: number };
-const HOSE_L = 215; // 원래 팔 길이 수준. 절대 늘어나지 않는다 // 팔 길이(캔버스 px)
+const HOSE_L = 165; // 원래 팔 길이 수준. 절대 늘어나지 않는다 // 팔 길이(캔버스 px)
 const SHOULDER = { R: { x: 858, y: 700 }, L: { x: 198, y: 772 } };
 const HoseArm: React.FC<{ S: V2; H: V2; out: number; color: string }> = ({ S, H, out, color }) => {
   let dx = H.x - S.x;
@@ -416,8 +416,9 @@ export const Mascot: React.FC<MascotPose> = ({
   // ── 고무호스 팔 목표 ──
   const useHose = !rigArms && outfit !== "hoodie";
   const mixP = (p: V2, q: V2, k: number) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
-  const idleR = { x: 0.55 + Math.sin(f / 47 + seed) * 0.03, y: 0.28 + Math.sin(f / 61 + seed * 2) * 0.04 };
-  const idleL = { x: 0.46 + Math.sin(f / 53 + seed * 3) * 0.03, y: -0.32 + Math.sin(f / 58 + seed) * 0.04 };
+  // 기본 자세: 두 팔 모두 아래로 쭉 편 상태 (아주 느린 호흡 정도만 흔들림)
+  const idleR = { x: 0.44 + Math.sin(f / 47 + seed) * 0.02, y: -0.88 + Math.sin(f / 61 + seed * 2) * 0.015 };
+  const idleL = { x: 0.44 + Math.sin(f / 53 + seed * 3) * 0.02, y: -0.88 + Math.sin(f / 58 + seed) * 0.015 };
   let tgR = mixP(idleR, { x: 0.3, y: 0.95 }, Math.max(armUp, wave));
   if (wave > 0) tgR = { x: tgR.x + Math.sin(f * 0.3 + seed) * 0.24 * wave, y: tgR.y - Math.abs(Math.cos(f * 0.3 + seed)) * 0.08 * wave };
   let tgL = mixP(idleL, { x: 0.3, y: 0.95 }, armLUp);
