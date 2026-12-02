@@ -36,3 +36,16 @@
 | dollar_bill.png | [United States one dollar bill, obverse.jpg](https://commons.wikimedia.org/wiki/File:United_States_one_dollar_bill,_obverse.jpg) | 미국 퍼블릭 도메인 (미국 화폐 이미지 사용 규정은 별도) |
 
 BGM은 Mixkit #22 Piano Reflections (`tools/bgm_sources.md`), 효과음은 `public/sfx/`의 업로드본과 합성음.
+
+## 세종 중학교 흉기 사건 정지 이미지 (BlueStalkStills, `stalk/`)
+
+실제 인물·학교를 식별할 수 있는 사진은 쓰지 않고 일반 장면 사진만 썼다. 처리는 `--max 1000 --palette blue`.
+
+| 파일 | 원본 | 라이선스 |
+| --- | --- | --- |
+| stalk/crime_tape.png | [Crime-scene-do-not-cross.jpg](https://commons.wikimedia.org/wiki/File:Crime-scene-do-not-cross.jpg) (Pexels) | CC0 |
+| stalk/hallway.png | [2nd floor hallway.JPG](https://commons.wikimedia.org/wiki/File:2nd_floor_hallway.JPG) | 퍼블릭 도메인 |
+| stalk/gavel.png | [Mötesklubba.jpg](https://commons.wikimedia.org/wiki/File:M%C3%B6tesklubba.jpg) (Pixabay 265849) | CC0 |
+| stalk/classroom.png | [Classroom 3rd floor.JPG](https://commons.wikimedia.org/wiki/File:Classroom_3rd_floor.JPG) | 퍼블릭 도메인 |
+| stalk/classroom_side.png | [A Sideview of an Empty Classroom.jpg](https://commons.wikimedia.org/wiki/File:A_Sideview_of_an_Empty_Classroom.jpg) | CC0 |
+| stalk/corridor_doors.png | [北一女中光復樓迴廊.jpg](https://commons.wikimedia.org/wiki/File:%E5%8C%97%E4%B8%80%E5%A5%B3%E4%B8%AD%E5%85%89%E5%BE%A9%E6%A8%93%E8%BF%B4%E5%BB%8A.jpg) | CC0 |
