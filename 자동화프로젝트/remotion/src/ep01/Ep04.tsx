@@ -298,6 +298,22 @@ const S7: React.FC = () => {
       <Coin x={260} y={1000} r={46} />
       <Coin x={320} y={960} r={46} />
       <Coin x={290} y={900} r={46} />
+      {/* 가격 상승 화살표 */}
+      <div style={{ position: "absolute", left: 880, top: 900 - ((f * 3) % 240), width: 14, height: 360, background: BLUE2 }} />
+      <div style={{ position: "absolute", left: 866, top: 880 - ((f * 3) % 240), width: 0, height: 0, borderLeft: "21px solid transparent", borderRight: "21px solid transparent", borderBottom: `30px solid ${BLUE2}` }} />
+      {/* 생각 풍선: 집 픽토그램 + X */}
+      <div style={{ position: "absolute", left: 620, top: 1000, width: 22, height: 22, borderRadius: "50%", background: WHITE, border: `4px solid ${BLUE2}`, boxSizing: "border-box" }} />
+      <div style={{ position: "absolute", left: 650, top: 960, width: 36, height: 36, borderRadius: "50%", background: WHITE, border: `4px solid ${BLUE2}`, boxSizing: "border-box" }} />
+      <div style={{ position: "absolute", left: 660, top: 740, width: 300, height: 200, borderRadius: 100, background: WHITE, border: `6px solid ${BLUE2}`, boxSizing: "border-box" }}>
+        <HouseIcon x={100} y={40} s={0.5} />
+        <div style={{ position: "absolute", left: 80, top: 80, width: 140, height: 12, borderRadius: 6, background: BLUE, transform: "rotate(45deg)" }} />
+        <div style={{ position: "absolute", left: 80, top: 80, width: 140, height: 12, borderRadius: 6, background: BLUE, transform: "rotate(-45deg)" }} />
+      </div>
+      {/* 잔고 vs 집값 막대 */}
+      <div style={{ position: "absolute", left: 60, top: 1240, fontFamily: "Pretendard", fontWeight: 700, fontSize: 32, color: INK }}>내 잔고</div>
+      <div style={{ position: "absolute", left: 60, top: 1284, width: 120, height: 36, borderRadius: 12, background: BLUE3 }} />
+      <div style={{ position: "absolute", left: 60, top: 1346, fontFamily: "Pretendard", fontWeight: 700, fontSize: 32, color: INK }}>집값</div>
+      <div style={{ position: "absolute", left: 60, top: 1390, width: 420, height: 36, borderRadius: 12, background: BLUE }} />
       <Plu x={540} y={1560} h={420} seed={53} color="blue" squash={-0.22 - 0.03 * Math.sin(f / 18)} tilt={3 + 2 * Math.sin(f / 22)} look={{ x: 0.3, y: 0.8 }} emote="sweat" emoteT={f - 12} />
       <Plu x={180} y={1700} h={220} seed={51} color="sky" squash={-0.15} tilt={-6} look={{ x: 0.8, y: 0.3 }} />
       <Plu x={900} y={1700} h={220} seed={52} color="steel" squash={-0.2} tilt={6} look={{ x: -0.8, y: 0.3 }} />
@@ -354,6 +370,24 @@ const S9: React.FC = () => {
           <CarIcon x={0} y={0} s={0.7} />
         </div>
       </div>
+      {/* 저울: 왼쪽 코인, 오른쪽 상품 */}
+      <div style={{ position: "absolute", left: 300, top: 640, width: 480, height: 12, borderRadius: 6, background: BLUE }} />
+      <div style={{ position: "absolute", left: 532, top: 652, width: 16, height: 240, background: BLUE2 }} />
+      <div style={{ position: "absolute", left: 470, top: 880, width: 140, height: 16, borderRadius: 8, background: BLUE2 }} />
+      <div style={{ position: "absolute", left: 220, top: 700, width: 200, height: 14, borderRadius: 7, background: BLUE3 }} />
+      <Coin x={260} y={680} r={24} /><Coin x={300} y={680} r={24} /><Coin x={340} y={680} r={24} /><Coin x={320} y={640} r={24} />
+      <div style={{ position: "absolute", left: 680, top: 700, width: 200, height: 14, borderRadius: 7, background: BLUE3 }} />
+      <CupIcon x={720} y={520} />
+      <div style={{ position: "absolute", left: 830, top: 560, width: 90, height: 120, borderRadius: 14, background: BLUE2 }} />
+      <div style={{ position: "absolute", left: 90, top: 1290, width: 0, height: 0 }} />
+      {/* 영수증 카드 */}
+      <div style={{ position: "absolute", left: 40, top: 1180, width: 240, height: 300, background: WHITE, borderRadius: 24, borderTop: `18px solid ${BLUE}`, boxSizing: "border-box" }}>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} style={{ position: "absolute", left: 30, top: 60 + i * 52, width: 180 - (i % 2) * 40, height: 14, borderRadius: 7, background: BLUE3 }} />
+        ))}
+      </div>
+      {/* 구매 경로 점선 */}
+      <div style={{ position: "absolute", left: 0, top: 1660, width: 1080, height: 0, borderTop: `6px dashed ${BLUE3}` }} />
       <Plu x={cartX + 320} y={1880} h={400} seed={61} color="blue" look={{ x: -0.6, y: -0.9 }} happy={0.4} emote="?" emoteT={f - 30} />
       <Plu x={cartX - 400} y={1700} h={240} seed={62} color="sky" look={{ x: 0.6, y: -0.9 }} happy={0.6} />
     </World>
